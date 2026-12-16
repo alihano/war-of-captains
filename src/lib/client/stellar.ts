@@ -45,7 +45,12 @@ function passkeyAccount(net: StellarNet, k: SmartAccountKit): StellarAccount {
   return {
     kind: "passkey",
     address,
-    signAuthEntry: (entry, validUntilLedger) => k.signAuthEntry(entry, { expiration: validUntilLedger }),
+    async signAuthEntry(entry, validUntilLedger) {
+      // the kit signs only for the context rules the caller names: the passkey's own rule (0, the default rule the
+      // account was deployed with, unless the stored credential says otherwise)
+      const credential = (await k.credentials.getAll().catch(() => [])).find((c) => c.credentialId === k.credentialId);
+      return k.signAuthEntry(entry, { expiration: validUntilLedger, contextRuleIds: [credential?.contextRuleId ?? 0] });
+    },
     async sendGold(to, amount) {
       // a smart account can't be a transaction's source: the call is simulated from a placeholder and the relayer pays
       const tx = await goldCall(net, "transfer", [new Address(address).toScVal(), new Address(to).toScVal(), nativeToScVal(amount, { type: "i128" })]);
