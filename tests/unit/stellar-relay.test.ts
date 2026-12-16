@@ -20,18 +20,17 @@ const invocation = new xdr.SorobanAuthorizedInvocation({
   ),
   subInvocations: [],
 });
-const addressAuth = new xdr.SorobanAuthorizationEntry({
-  credentials: xdr.SorobanCredentials.sorobanCredentialsAddress(
-    new xdr.SorobanAddressCredentials({ address: new Address(someone).toScAddress(), nonce: xdr.Int64.fromString("1"), signatureExpirationLedger: 10, signature: xdr.ScVal.scvVoid() }),
-  ),
-  rootInvocation: invocation,
-}).toXDR("base64");
+const addressCredentials = new xdr.SorobanAddressCredentials({ address: new Address(someone).toScAddress(), nonce: xdr.Int64.fromString("1"), signatureExpirationLedger: 10, signature: xdr.ScVal.scvVoid() });
+const addressAuth = new xdr.SorobanAuthorizationEntry({ credentials: xdr.SorobanCredentials.sorobanCredentialsAddress(addressCredentials), rootInvocation: invocation }).toXDR("base64");
+// protocol 30: what simulation returns on testnet now
+const addressV2Auth = new xdr.SorobanAuthorizationEntry({ credentials: xdr.SorobanCredentials.sorobanCredentialsAddressV2(addressCredentials), rootInvocation: invocation }).toXDR("base64");
 const sourceAuth = new xdr.SorobanAuthorizationEntry({ credentials: xdr.SorobanCredentials.sorobanCredentialsSourceAccount(), rootInvocation: invocation }).toXDR("base64");
 
 describe("passkey relay rules", () => {
   it("passes a passkey account deploy and Gold transfers", () => {
     expect(() => checkRelayRequest(deploy(rules.accountWasmHash), [addressAuth], rules)).not.toThrow();
     expect(() => checkRelayRequest(call(rules.goldContract, "transfer"), [addressAuth], rules)).not.toThrow();
+    expect(() => checkRelayRequest(call(rules.goldContract, "transfer"), [addressV2Auth], rules)).not.toThrow();
   });
 
   it("refuses other contracts (XLM too), other functions and other WASM", () => {
@@ -42,7 +41,7 @@ describe("passkey relay rules", () => {
   });
 
   it("refuses source-account auth, malformed XDR and too many entries", () => {
-    expect(() => checkRelayRequest(call(rules.goldContract, "transfer"), [sourceAuth], rules)).toThrow(/address credentials/);
+    expect(() => checkRelayRequest(call(rules.goldContract, "transfer"), [sourceAuth], rules)).toThrow(/source-account/);
     expect(() => checkRelayRequest("not-xdr", [], rules)).toThrow(RelayRefused);
     expect(() => checkRelayRequest(call(rules.goldContract, "transfer"), ["AAAA"], rules)).toThrow(RelayRefused);
     expect(() => checkRelayRequest(call(rules.goldContract, "transfer"), Array(9).fill(addressAuth), rules)).toThrow(/too many/);

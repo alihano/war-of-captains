@@ -6,7 +6,8 @@ import { Address, xdr } from "@stellar/stellar-sdk";
  * it. To keep that from becoming an open fee tap, only the game's own calls go through:
  *  - deploying a passkey smart account (the configured account WASM, nothing else), and
  *  - `transfer` on the Gold token (a captain sending Gold to the treasury).
- * Every auth entry must be an address credential: the relayer's own accounts must never be what authorizes the call.
+ * No auth entry may use source-account credentials: those would authorize the call as the relayer's own account. (Any
+ * kind of address credentials is fine; simulation on protocol 30 returns AddressV2.)
  */
 export interface RelayRules {
   accountWasmHash: string;
@@ -52,8 +53,8 @@ export function checkRelayRequest(func: string, auth: string[], rules: RelayRule
     } catch {
       throw new RelayRefused("auth entry is not valid XDR");
     }
-    if (entry.credentials.type !== "sorobanCredentialsAddress") {
-      throw new RelayRefused("auth entries must carry address credentials");
+    if (entry.credentials.type === "sorobanCredentialsSourceAccount") {
+      throw new RelayRefused("auth entries must not use source-account credentials");
     }
   }
 }

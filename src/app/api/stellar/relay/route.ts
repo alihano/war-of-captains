@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { getConfig } from "@/lib/env";
-import { ApiError, assertSameOrigin, clientIp, enforceRateLimit, jsonPrivate, readJson, withApi } from "@/lib/http";
+import { assertSameOrigin, clientIp, enforceRateLimit, jsonPrivate, readJson, withApi } from "@/lib/http";
 import { RATE_RULES } from "@/lib/security/rate-limit";
 import { checkRelayRequest, RelayRefused } from "@/lib/stellar/relay";
 
@@ -20,7 +20,8 @@ export const POST = withApi(async (req: NextRequest) => {
   try {
     checkRelayRequest(func, auth, stellar);
   } catch (err) {
-    if (err instanceof RelayRefused) throw new ApiError(400, "relay_refused", err.message);
+    // in the relayer's own shape, so the kit shows the reason
+    if (err instanceof RelayRefused) return jsonPrivate({ success: false, error: `Not relayed: ${err.message}.` }, { status: 400 });
     throw err;
   }
   let res: Response;
