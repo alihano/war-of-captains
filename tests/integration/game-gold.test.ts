@@ -51,7 +51,7 @@ describe("Gold withdrawals", () => {
     openTreasury();
   });
 
-  it("closed without the treasury key; then Gold leaves the island and the payout, less 2 %, goes to the signed-in account only", async () => {
+  it("closed without the treasury key; then Gold leaves the island and the whole payout (no fee) goes to the signed-in account only", async () => {
     const a = await captain();
     delete process.env.STELLAR_TREASURY_SECRET;
     resetConfigForTests();
@@ -65,15 +65,15 @@ describe("Gold withdrawals", () => {
     const r = await withdraw(a.browser, 10_000);
     expect(r.status).toBe(200);
     expect(r.body.state.wallet.gold).toBe(190_000);
-    expect(r.body.withdrawal).toMatchObject({ gold: 10_000, feeGold: 200 });
+    expect(r.body.withdrawal).toMatchObject({ gold: 10_000, feeGold: 0 });
     await processWithdrawals();
-    expect(sent).toEqual([expect.objectContaining({ fn: "transfer", to: a.address, amount: 9_800n })]);
+    expect(sent).toEqual([expect.objectContaining({ fn: "transfer", to: a.address, amount: 10_000n })]);
     await processWithdrawals(); // confirms it
     expect((await getDb().gameWithdrawal.findFirstOrThrow()).status).toBe("sent");
     await processWithdrawals(); // never sent twice
     expect(sent).toHaveLength(1);
     const list = await a.browser.json(withdrawGET, "GET", "/api/game/withdraw");
-    expect(list.body).toMatchObject({ open: true, feeBp: 200 });
+    expect(list.body).toMatchObject({ open: true, feeBp: 0 });
     expect(list.body.withdrawals[0]).toMatchObject({ status: "sent", gold: 10_000 });
   });
 

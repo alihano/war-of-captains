@@ -174,13 +174,16 @@ describe("expedition resolution", () => {
     expect(splitPurchase(C, 7)).toEqual({ pool: 4, burn: 1, treasury: 2 });
   });
 
-  it("withdrawing Gold costs a flat 2 % — the same for every amount, never changing — and the fee returns to the pool", () => {
-    expect(C.claimTax).toEqual({ bp: 200, to: "pool" });
+  it("withdrawing Gold is free: the captain receives every Gold they take out", () => {
+    expect(C.claimTax).toEqual({ bp: 0, to: "pool" });
     for (const gold of [100, 25_000, 1_000_000, 640_000_000]) {
-      const t = claimTax(C, gold);
-      expect(t.fee).toBe(gold * 0.02);
-      expect(t.received).toBe(gold - t.fee);
+      expect(claimTax(C, gold)).toEqual({ fee: 0, received: gold });
     }
+  });
+
+  it("a claim fee, if one were set, is a flat share of every amount", () => {
+    const withFee = { ...C, claimTax: { bp: 200, to: "pool" as const } };
+    expect(claimTax(withFee, 25_000)).toEqual({ fee: 500, received: 24_500 });
   });
 
   it("supplies cost the same per hour at sea on every route, so no route is a better deal per hour", () => {

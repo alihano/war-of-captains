@@ -28,7 +28,7 @@ export default function TermsPage() {
 
       <h2>3. Gold</h2>
       <ul>
-        <li>Gold brought into the game can be withdrawn to your Stellar account, less a flat fee. Large withdrawals are checked first.</li>
+        <li>Gold brought into the game can be withdrawn to your Stellar account, with no fee. Large withdrawals are checked first.</li>
         <li>Gold and Diamonds earned in the game stay in the game and cannot be withdrawn.</li>
         <li>The weekly Diamond race carries no prizes.</li>
       </ul>

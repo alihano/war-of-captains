@@ -39,7 +39,7 @@ export const GET = withApi(async (req: NextRequest) => {
 
 /**
  * POST /api/game/withdraw { gold } — takes Gold out as the Gold token, to the Stellar account the captain signed in with
- * (less the flat claim fee). The Gold leaves the island now; the payout follows in seconds (or after the admin's approval above the
+ * (less the claim fee, if one is set; there is none now). The Gold leaves the island now; the payout follows in seconds (or after the admin's approval above the
  * review size), and comes back if it can't be paid.
  */
 export const POST = withApi(async (req: NextRequest) => {

@@ -220,8 +220,8 @@ export const GAME_CONFIG_V1: GameConfig = {
   // Reward pool: 400 million Gold to start; 10 % of the pool is paid out every day, minute by minute, to the ships at
   // sea by ship power; every purchase: 60 % → pool, 20 % burned, 20 % → treasury
   rewardPool: { start: 400_000_000, dailyReleaseBp: 1000, purchaseSplitBp: { pool: 6000, burn: 2000, treasury: 2000 } },
-  // withdrawing Gold: a flat 2 % on every withdrawal, back to the pool
-  claimTax: { bp: 200, to: "pool" },
+  // withdrawing Gold: no fee, the captain gets every Gold they take out
+  claimTax: { bp: 0, to: "pool" },
   // for estimates: the other players' ships at sea add up to 400 power (≈ 400 Dinghies, or 5 Royal Man-o'-Wars)
   assumedNetworkPower: 400,
   // moving a building costs 1 unit; decorations move free

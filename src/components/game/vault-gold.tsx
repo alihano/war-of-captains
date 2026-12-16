@@ -25,7 +25,7 @@ const errorOf = (body: unknown, fallback: string): string =>
 
 /**
  * Gold on Stellar: the Gold token in the captain's own account, brought into the Vault (a transfer to the game's
- * treasury, credited once the network has it) and taken out again (sent by the treasury, less the claim fee). On
+ * treasury, credited once the network has it) and taken out again (sent by the treasury, less the claim fee if one is set). On
  * testnet the faucet gives test Gold once a day.
  */
 export function VaultGold({ game }: { game: IslandGame }) {
@@ -213,7 +213,7 @@ export function VaultGold({ game }: { game: IslandGame }) {
               </button>
             </div>
             <p className="mt-1 text-xs opacity-80">
-              Sent to the account you signed in with, less a {fee} % fee. Up to {fmt(wd.userDailyGold ?? 0)} Gold a day. Gold earned in the game stays in the game.
+              {fee > 0 ? `Sent to the account you signed in with, less a ${fee} % fee.` : "Sent in full to the account you signed in with, no fee."} Up to {fmt(wd.userDailyGold ?? 0)} Gold a day. Gold earned in the game stays in the game.
             </p>
           </>
         ) : (

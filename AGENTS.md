@@ -16,7 +16,7 @@ contracts instead. Delete `.env` to start over.
 ## Checks
 
 ```sh
-npm run lint && npm run typecheck && npm test   # 169 unit + integration tests, embedded PostgreSQL
+npm run lint && npm run typecheck && npm test   # 170 unit + integration tests, embedded PostgreSQL
 npm run test:e2e                                # production build + Playwright
 cargo test                                      # Soroban contracts (needs Rust)
 ```

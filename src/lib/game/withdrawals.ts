@@ -12,7 +12,7 @@ import { treasury, treasuryReady } from "@/lib/stellar/gold";
  *  - only to the Stellar account they signed in with (no address is ever typed, so a stolen session can't send it
  *    elsewhere);
  *  - the Gold leaves the island in the same transaction that records the withdrawal; a payout that fails comes back;
- *  - the flat claim fee (CFG.claimTax) is kept; the rest is sent by the treasury (STELLAR_TREASURY_SECRET);
+ *  - the flat claim fee (CFG.claimTax, now 0) is kept; the rest is sent by the treasury (STELLAR_TREASURY_SECRET);
  *  - limits: per withdrawal, per captain a day, for everyone a day, and the admin approves anything above a size;
  *  - a payout's transaction hash is saved BEFORE it is broadcast, so it is never sent twice. A Stellar transaction
  *    carries a deadline: one not on the network after its deadline can never land, so it goes back in the queue.

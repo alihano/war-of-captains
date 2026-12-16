@@ -336,7 +336,7 @@ export default async function WhitepaperPage() {
                 items={[
                   <>Prices are fixed in Gold: they don&apos;t move with any market price.</>,
                   <>What you earn in the game is game <strong>Gold</strong> and <strong>Diamonds</strong>: every voyage brings some home, and so do Sea Battle chests and the tribute of the harbours you hold. Earned Gold is spent on your island and never withdrawn; Diamonds also pay for repairs.</>,
-                  <>Only Gold you brought in can be withdrawn. A small fee applies, and large withdrawals are checked before they are paid.</>,
+                  <>Only Gold you brought in can be withdrawn. There is no fee, and large withdrawals are checked before they are paid.</>,
                   <>
                     <strong>The weekly race:</strong> a leaderboard of the captains with the most Diamonds that week. The count
                     starts again from zero every week. There are no prizes.

@@ -129,8 +129,8 @@ export interface GameConfig {
    */
   rewardPool: { start: number; dailyReleaseBp: number; purchaseSplitBp: { pool: number; burn: number; treasury: number } };
   /**
-   * Withdrawing Gold to a Stellar account costs a flat `bp` of the amount — the same for every amount and every
-   * withdrawal. The fee goes to `to`.
+   * Withdrawing Gold to a Stellar account costs a flat `bp` of the amount (0: no fee) — the same for every amount and
+   * every withdrawal. Any fee goes to `to`.
    */
   claimTax: { bp: number; to: "pool" | "burn" | "treasury" };
   /**
