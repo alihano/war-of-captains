@@ -30,10 +30,13 @@ jobs:
       # Integration tests start their own embedded PostgreSQL, exactly as on a developer's machine.
       - run: npm test
 
+  # The Playwright suite drives the 3D island. GitHub's runners have no GPU, so WebGL falls back to software rendering
+  # and the suite takes far longer than on a developer's machine: it runs on demand (Actions → CI → Run workflow).
   e2e:
     name: End-to-end (production build + Playwright)
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     # Public testnet ids only; no secret is needed or used.
     env:
       APP_URL: http://localhost:3100

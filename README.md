@@ -184,12 +184,15 @@ Not done, or done differently than it may look:
 npm run lint
 npm run typecheck
 npm test                      # 169 unit + integration tests (embedded PostgreSQL)
-npm run test:e2e              # production build + Playwright
+npm run test:e2e              # production build + Playwright (33 tests, about 8 minutes)
 cargo test                    # Soroban contract tests
 ```
 
-GitHub Actions runs all of them on every push ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)); the
-results are public on the [Actions tab](https://github.com/alihano/war-of-captains/actions).
+GitHub Actions runs lint, typecheck, the unit and integration tests and `cargo test` on every push
+([`.github/workflows/ci.yml`](.github/workflows/ci.yml)); the results are public on the
+[Actions tab](https://github.com/alihano/war-of-captains/actions). The Playwright suite drives the 3D island, and
+GitHub's runners have no GPU, so WebGL falls back to software and the suite is too slow to run on every push: it runs
+locally (33/33 pass on Windows 11 on 2026-12-16) and on demand in Actions.
 
 ## Layout
 
