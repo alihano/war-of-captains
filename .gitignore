@@ -40,3 +40,6 @@ backups/
 # Rust / Stellar
 target/
 .stellar/
+
+# Vercel CLI link (vercel link)
+.vercel

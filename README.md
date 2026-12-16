@@ -9,7 +9,11 @@ extension, no fee) or with Varial (formerly Freighter), and the game's currency,
 **Status: live on Stellar Testnet.** Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail)
 (December 14–29, 2026). All of the code in this repository was written during the hackathon's submission period.
 
-## Quick start
+**Live demo: <https://war-of-captains.vercel.app>** (Stellar Testnet). Sign in with a passkey, or with Varial switched to
+Testnet, take today's test Gold in the Vault and play. It runs this repository on Vercel with a Neon PostgreSQL
+database and the project's own testnet contracts below.
+
+## Quick start (run it yourself)
 
 ```sh
 npm install && npm run demo      # Node 22.12+; then open http://localhost:3000
@@ -139,6 +143,11 @@ scripts/deploy.sh testnet     # creates admin and treasury keys, deploys both co
 
 `.env.stellar` holds public values only. The treasury's secret stays in the Stellar CLI keystore: copy it into the
 server's environment yourself, never into the repository.
+
+**Vercel:** the live demo is a Vercel project (`vercel.json`; `.vercelignore` keeps every `.env` file out of the
+upload) with a Neon PostgreSQL database. Set the variables from `.env.example` in the project, with `APP_ENV=production`,
+an `https` `APP_URL`, `TRUST_PROXY=true` and `CLIENT_IP_HEADER=x-real-ip`, and run `npm run db:deploy` once against the
+database.
 
 **Production:** `docker compose up -d --build` runs the app, PostgreSQL and Caddy (automatic TLS) on one server; see
 `docker-compose.yml` and `deploy/`.

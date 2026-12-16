@@ -1,0 +1,19 @@
+# What `vercel deploy` must never upload: secrets, local databases, build and test output.
+.env
+.env.*
+!.env.example
+.stellar/
+node_modules
+.next
+.git
+src/generated
+target/
+test-results
+playwright-report
+blob-report
+coverage
+backups
+*.log
+*.tsbuildinfo
+*.tar.gz
+/war-of-captains-trailer*.mp4
