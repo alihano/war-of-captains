@@ -1,3 +1,4 @@
+import { runAfterResponse } from "@/lib/background";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin/guard";
@@ -37,6 +38,6 @@ export const POST = withApi(async (req: NextRequest) => {
   const body = await readJson(req, z.union([z.object({ id: z.string().uuid(), action: z.enum(["approve", "reject"]), note: z.string().max(200).optional() }), z.object({ process: z.literal(true) })]));
   if ("process" in body) return jsonPrivate({ ok: true, ...(await processWithdrawals()) });
   await reviewWithdrawal(body.id, body.action, body.note ?? "");
-  void processWithdrawals().catch(() => undefined);
+  runAfterResponse(processWithdrawals);
   return jsonPrivate({ ok: true });
 });

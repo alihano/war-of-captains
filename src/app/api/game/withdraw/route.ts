@@ -1,3 +1,4 @@
+import { runAfterResponse } from "@/lib/background";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/auth/session";
@@ -26,7 +27,7 @@ export const GET = withApi(async (req: NextRequest) => {
   const session = await getSession(req);
   const w = withdrawalsOpen();
   // (each look moves the queue along)
-  void processWithdrawals().catch(() => undefined);
+  runAfterResponse(processWithdrawals);
   const mine = session?.user ? await getDb().gameWithdrawal.findMany({ where: { userId: session.user.id }, orderBy: { createdAt: "desc" }, take: 20 }) : [];
   return jsonPrivate({
     ok: true,
@@ -51,7 +52,7 @@ export const POST = withApi(async (req: NextRequest) => {
   enforceRateLimit("game-withdraw-user", user.id, RATE_RULES.gameDepositUser);
   const { gold } = await readJson(req, z.object({ gold: z.number().int().positive().max(1e12) }));
   const { out, id } = await requestWithdrawal(user, gold);
-  void processWithdrawals().catch(() => undefined);
+  runAfterResponse(processWithdrawals);
   const row = await getDb().gameWithdrawal.findUnique({ where: { id } });
   return jsonPrivate({ ok: true, ...islandView(out), withdrawal: row ? view(row) : null });
 });
