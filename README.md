@@ -192,7 +192,7 @@ Not done, or done differently than it may look:
 ```sh
 npm run lint
 npm run typecheck
-npm test                      # 170 unit + integration tests (embedded PostgreSQL)
+npm test                      # 173 unit + integration tests (embedded PostgreSQL)
 npm run test:e2e              # production build + Playwright (33 tests, about 8 minutes)
 cargo test                    # Soroban contract tests
 ```
