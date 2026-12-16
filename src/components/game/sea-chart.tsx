@@ -2,7 +2,7 @@
 
 /**
  * The Sea Chart: an old parchment chart of the waters
- * round War of Captains, with rhumb lines from two compass roses, inked coastlines and named places. Enemy ships cruise near
+ * round Port Haven, with rhumb lines from two compass roses, inked coastlines and named places. Enemy ships cruise near
  * their haunts; tapping one picks that battle (the Sea Battle's start screen then sets sail against it). The harder
  * enemies come out once the captain has won a few battles. The islands and names are our own (a made-up sea), drawn in
  * code; the 3D open sea is the same geography (`@/game/battle/sea-map`). In the open sea the chart is the captain's map:
@@ -497,7 +497,7 @@ let chartLabels: ChartLabel[] | null = null;
 function allLabels(): ChartLabel[] {
   if (chartLabels) return chartLabels;
   const out: ChartLabel[] = [];
-  out.push({ key: "home", x: HOME.x, y: HOME.y + HOME_R + 7, name: "War of Captains", sub: "Your island · Home port", style: "plate", icon: "home", iconAt: { x: HOME.x, y: HOME.y - 6 }, bold: true, rank: 100 });
+  out.push({ key: "home", x: HOME.x, y: HOME.y + HOME_R + 7, name: "Port Haven", sub: "Your island · Home port", style: "plate", icon: "home", iconAt: { x: HOME.x, y: HOME.y - 6 }, bold: true, rank: 100 });
   for (const { land } of LAND_FIELDS)
     for (const t of land.towns) out.push({ key: `t:${t.name}`, x: t.x, y: t.y + 4, name: t.name, sub: SUB[t.kind], style: "plate", icon: t.kind, iconAt: { x: t.x, y: t.y - 6 }, rank: t.kind === "fort" ? 80 : 70, site: `land:${t.name}` });
   ALL_ISLES.forEach((i, idx) => {
@@ -664,7 +664,7 @@ interface View {
   h?: number;
 }
 
-/** The whole chart on a wide screen; on a narrow one, War of Captains and the near waters, big enough to read. */
+/** The whole chart on a wide screen; on a narrow one, Port Haven and the near waters, big enough to read. */
 const startView = (boxW: number, centre?: { x: number; y: number }): View =>
   boxW >= 640 ? { x: 0, y: 0, w: W } : centre ? { x: centre.x - 235, y: centre.y - 230, w: 470 } : { x: 170, y: 140, w: 470 };
 
@@ -794,7 +794,7 @@ export function SeaChart({ selected = null, onSelect, wins, className, boxWidth,
         {lordLair ? <LordMark x={toChart(lordLair.x, lordLair.z).x} y={toChart(lordLair.x, lordLair.z).y} name={lordLair.name} title={lordLair.title} /> : null}
         {/* the course to the chosen enemy */}
         {sel ? <line x1={HOME.x} y1={HOME.y} x2={sel.x} y2={sel.y} stroke="#8a2a20" strokeWidth="2.4" strokeDasharray="8 6" opacity="0.9" /> : null}
-        {/* the captain's ship, at War of Captains */}
+        {/* the captain's ship, at Port Haven */}
         <ShipMark x={HOME.x + 40} y={HOME.y + 6} a={sel ? Math.atan2(sel.y - HOME.y, sel.x - HOME.x) : 0} big />
         <HomeMark x={HOME.x - HOME_R * 0.55} y={HOME.y - HOME_R * 0.35} />
         <HarbourLayer />

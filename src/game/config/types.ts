@@ -205,7 +205,7 @@ export interface GameConfig {
      * (`battle`, 0 … 1: faster guns, quicker boarding, fewer hands lost to grapeshot), and the stronger they are the
      * harder they die: a voyage's death and wound chances are scaled by `casualtyBp`.
      */
-    kinds: Record<SoldierKind, { name: string; trainingLevel: number; foodX: number; timeX: number; casualtyBp: number; battle: number }>;
+    kinds: Record<SoldierKind, { name: string; plural: string; trainingLevel: number; foodX: number; timeX: number; casualtyBp: number; battle: number }>;
   };
   /**
    * Harbour market (NPC only — no player trading): buy building materials with Gold at a deliberately poor
@@ -229,5 +229,6 @@ export interface GameConfig {
   /** Effect per upgrade level, in basis points. */
   shipUpgradeEffectBp: Record<ShipUpgradeId, number>;
   routes: Record<RouteId, RouteDef>;
-  tutorial: { durationSeconds: number; loot: Amounts };
+  /** A captain's very first voyage comes home after this many seconds, whatever its route, so a new player sees one through. */
+  tutorial: { durationSeconds: number };
 }

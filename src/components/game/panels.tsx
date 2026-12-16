@@ -44,6 +44,7 @@ import {
   readyBy,
   soldiersBy,
   trainKindOf,
+  voyageSeconds,
 } from "@/components/game/game-state";
 import type { IslandGame } from "@/components/game/use-island-game";
 import { SoldierArt } from "@/components/game/soldier-art";
@@ -409,7 +410,7 @@ export function TrainingPanel({ game }: { game: IslandGame }) {
             {SOLDIER_KINDS.map((k) => (
               <div key={k} className="flex flex-col items-center rounded bg-[#d9bf84]/50 py-1">
                 <SoldierArt kind={k} className="mb-0.5 size-9" />
-                <dt className="opacity-75">{CFG.soldiers.kinds[k].name}s</dt>
+                <dt className="opacity-75">{CFG.soldiers.kinds[k].plural}</dt>
                 <dd className="g-num text-sm">
                   {soldiersBy(s)[k]} <span className="text-[11px] opacity-70">({readyBy(s)[k]} ready)</span>
                 </dd>
@@ -417,7 +418,7 @@ export function TrainingPanel({ game }: { game: IslandGame }) {
             ))}
           </dl>
           <p className="mt-2 text-sm">
-            Training <b>{CFG.soldiers.kinds[kind].name}s</b>: <b>{rate}</b> an hour; each eats {food} Food from the store.
+            Training <b>{CFG.soldiers.kinds[kind].plural}</b>: <b>{rate}</b> an hour; each eats {food} Food from the store.
           </p>
           <p className="mt-1 text-sm">
             Room for <b>{max}</b>: {CFG.soldiers.perHome} in each of your {homes} home{homes === 1 ? "" : "s"}.
@@ -905,6 +906,7 @@ export function VoyagesPanel({ game, ship: preferred }: { game: IslandGame; ship
             const canPay = canAfford(s.wallet, supplies);
             const tooWorn = ship ? ship.durability <= r.wear : false;
             const crewShort = ship ? readySoldiers(s) < crewOf(ship.cls) : false;
+            const secs = voyageSeconds(s, r);
             const reason = lock ?? (!ship ? "No idle ship" : tooWorn ? `${ship.name} needs repairs` : crewShort ? `Needs ${crewOf(ship.cls)} soldiers (${readySoldiers(s)} ready)` : !canPay && r.rationsFallbackKeptBp === undefined ? "Not enough supplies" : null);
             return (
               <Row key={rid} className={lock ? "opacity-75" : ""}>
@@ -914,10 +916,14 @@ export function VoyagesPanel({ game, ship: preferred }: { game: IslandGame; ship
                     <p className="text-xs opacity-80">{r.region}</p>
                   </div>
                   <span className="g-pixel inline-flex items-center gap-1 rounded bg-[#143847] px-2 py-1 text-sm text-[#f8ecd2]">
-                    <Icon name="hourglass" scale={1} /> {formatHours(r.durationSeconds)}
+                    <Icon name="hourglass" scale={1} /> {formatHours(secs)}
                   </span>
                 </div>
-                <p className="mt-1 text-xs opacity-80">Real time: back in {formatHours(r.durationSeconds)}, even if you close the game.</p>
+                <p className="mt-1 text-xs opacity-80">
+                  {secs < r.durationSeconds
+                    ? `Your first voyage: back in ${formatHours(secs)} (after this one, ${formatHours(r.durationSeconds)}).`
+                    : `Real time: back in ${formatHours(secs)}, even if you close the game.`}
+                </p>
                 <div className="mt-2 grid gap-1 text-sm">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="opacity-80">Supplies:</span> <CostList cost={supplies} have={s.wallet} />

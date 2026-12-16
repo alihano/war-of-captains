@@ -532,13 +532,13 @@ function WeeklyRace({ captain }: { captain: CaptainInfo | null }) {
               You: <b>#{board.you.rank}</b> · {fmt(board.you.diamonds)} Diamonds
             </>
           ) : (
-            <>No Diamonds this week yet — send your ships on voyages and win Sea Battle chests to climb the board.</>
+            <>You have no Diamonds this week yet — send your ships on voyages and win Sea Battle chests to climb the board.</>
           )}
         </p>
       ) : (
         <p className="mb-2 rounded bg-[#d7a640]/25 px-2 py-1.5 text-xs">Sign in with your captain&apos;s account to join the weekly race.</p>
       )}
-      {!board.entries.length ? <p className="text-sm opacity-80">No Diamonds this week yet — be the first.</p> : null}
+      {!board.entries.length ? <p className="text-sm opacity-80">No captain has Diamonds this week yet — be the first.</p> : null}
       <ol className="grid gap-1">
         {board.entries.map((r) => (
           <li key={r.rank} className={`flex items-center gap-2 rounded px-2 py-1.5 ${r.isYou ? "bg-[#d7a640]/30 ring-1 ring-[#d7a640]" : "bg-[#f8ecd2]/60"}`}>

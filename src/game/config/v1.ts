@@ -266,9 +266,9 @@ export const GAME_CONFIG_V1: GameConfig = {
     healHours: 6,
     // three kinds: the stronger, the dearer and slower to train, and the harder to kill
     kinds: {
-      deckhand: { name: "Deckhand", trainingLevel: 1, foodX: 1, timeX: 1, casualtyBp: 10000, battle: 0 },
-      able: { name: "Able Seaman", trainingLevel: 2, foodX: 2.5, timeX: 2, casualtyBp: 5000, battle: 0.5 },
-      veteran: { name: "Veteran", trainingLevel: 4, foodX: 5, timeX: 3, casualtyBp: 2500, battle: 1 },
+      deckhand: { name: "Deckhand", plural: "Deckhands", trainingLevel: 1, foodX: 1, timeX: 1, casualtyBp: 10000, battle: 0 },
+      able: { name: "Able Seaman", plural: "Able Seamen", trainingLevel: 2, foodX: 2.5, timeX: 2, casualtyBp: 5000, battle: 0.5 },
+      veteran: { name: "Veteran", plural: "Veterans", trainingLevel: 4, foodX: 5, timeX: 3, casualtyBp: 2500, battle: 1 },
     },
   },
   // the Marketplace: Gold buys Wood and Food (fish); one daily allowance for both
@@ -606,5 +606,5 @@ export const GAME_CONFIG_V1: GameConfig = {
       ],
     },
   },
-  tutorial: { durationSeconds: 60, loot: { gold: 15000, wood: 30 } },
+  tutorial: { durationSeconds: 60 },
 };

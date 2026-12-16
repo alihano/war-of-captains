@@ -162,7 +162,10 @@ describe("game state", () => {
     const supplies = suppliesFor(CFG, route, STARTER);
     for (const k of RESOURCE_IDS) expect(sent.wallet[k]).toBe(s.wallet[k] - (supplies[k] ?? 0));
     const v = sent.ships[0]!.voyage!;
-    expect(v.endsAt - v.startedAt).toBe(gameMs(route.durationSeconds));
+    // a captain's very first voyage comes home in a minute; every later one takes the route's time
+    expect(v.endsAt - v.startedAt).toBe(gameMs(CFG.tutorial.durationSeconds));
+    const later = ok(startVoyage({ ...s, voyages: 1 }, "s1", "coastal_2h", T0, mulberry(1)));
+    expect(later.ships[0]!.voyage!.endsAt - T0).toBe(gameMs(route.durationSeconds));
     expect(sent.goldEarned).toBe(0);
     expect(v.rations).toBe(false);
 

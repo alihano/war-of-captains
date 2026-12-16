@@ -38,8 +38,8 @@ export const ROADMAP: RoadmapPhase[] = [
   {
     title: "On-chain trading",
     status: "planned",
-    body: "Captains trade with one another through a Soroban marketplace contract.",
-    items: ["Player-to-player trades settled in Gold", "Ownership of islands and ships recorded on chain"],
+    body: "Captains trade Wood and Food with one another for Gold, through a Soroban contract.",
+    items: ["Player-to-player trades settled in Gold", "Every trade visible on Stellar"],
   },
   {
     title: "Beyond",

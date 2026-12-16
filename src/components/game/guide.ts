@@ -1,4 +1,4 @@
-import { CFG, decorCount, type BuildKind, type GameState, type SliceBuilding } from "@/components/game/game-state";
+import { CFG, decorCount, soldiersMax, type BuildKind, type GameState, type SliceBuilding } from "@/components/game/game-state";
 import { shipStats } from "@/game/rules";
 import { SOLDIER_KINDS } from "@/game/config/types";
 import { CHEST, TRIBUTE_PER_DAY, TRIBUTE_PER_GUARD } from "@/game/battle/rules";
@@ -67,9 +67,10 @@ export const GUIDE_STEPS: GuideStep[] = [
     label: "Homes",
     title: "Place your first homes",
     text: `Every home houses ${CFG.soldiers.perHome} pirates: room for the crews of your next ships. Your first ${CFG.decor.freeHomes} homes are free and go up at once.`,
-    how: "Tap Build, open Homes and place a home anywhere on the island.",
+    how: "Tap Build, open Homes and place homes anywhere on the island until there is room for more pirates than you have (the pirates figure at the top shows how many / room).",
     target: { build: "house" },
-    done: (s) => decorCount(s, "house") >= 1,
+    // done once training can go on: your first ship's crew alone can fill a home or two
+    done: (s) => decorCount(s, "house") >= 1 && soldiersMax(s) > s.soldiers,
   },
   {
     id: "train",
@@ -120,7 +121,7 @@ export const GUIDE_STEPS: GuideStep[] = [
     id: "done",
     label: "Ready to sail",
     title: "Your island is ready, Captain!",
-    text: "Keep your ships sailing, haul wood and fish, train pirates, repair your hulls and raise the Captain's House to unlock new levels, longer voyages and more ports. Every Diamond counts for the week's prizes. Tap Guide at the top whenever you want to read this again — the Handbook there explains everything in detail.",
+    text: "Keep your ships sailing, haul wood and fish, train pirates, repair your hulls and raise the Captain's House to unlock new levels, longer voyages and more ports. Every Diamond counts in the week's race. Tap Guide at the top whenever you want to read this again — the Handbook there explains everything in detail.",
     target: null,
   },
 ];

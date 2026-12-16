@@ -34,7 +34,7 @@ const PANEL_TITLE: Record<string, string> = {
   shipyard: "Shipyard",
   vault: "Treasure Vault",
   fleet: "My Fleet",
-  voyages: "Expeditions",
+  voyages: "Voyages",
   fishery: "Fishery",
   lumber_camp: "Lumber Camp",
   training_grounds: "Training Grounds",

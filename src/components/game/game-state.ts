@@ -453,6 +453,10 @@ export function settle(s: GameState, now: number): GameState {
   return n;
 }
 
+/** How long a voyage on `route` takes: a captain's very first voyage comes home in a minute (CFG.tutorial). */
+export const voyageSeconds = (s: GameState, route: RouteDef) =>
+  s.voyages === 0 && !s.ships.some((x) => x.voyage) ? CFG.tutorial.durationSeconds : route.durationSeconds;
+
 export function startVoyage(s: GameState, shipId: string, routeId: RouteId, now: number, rng: Rng): Result {
   const ship = s.ships.find((x) => x.id === shipId);
   if (!ship) return { ok: false, error: "That ship is not in your harbour." };
@@ -490,7 +494,7 @@ export function startVoyage(s: GameState, shipId: string, routeId: RouteId, now:
   const decks = Math.min(ready.deckhand, crew);
   const able = Math.min(ready.able, crew - decks);
   const mix = { able, veteran: Math.max(0, crew - decks - able) };
-  sh.voyage = { routeId, crew, mix, power, startedAt: now, endsAt: now + gameMs(route.durationSeconds), rations, outcome: resolveExpedition(CFG, route, sh.cls, sh.up, rng, { rations, crew, crewMix: mix, pool }) };
+  sh.voyage = { routeId, crew, mix, power, startedAt: now, endsAt: now + gameMs(voyageSeconds(s, route)), rations, outcome: resolveExpedition(CFG, route, sh.cls, sh.up, rng, { rations, crew, crewMix: mix, pool }) };
   log(n, now, `${sh.name} set sail on the ${route.name}${rations ? " on the harbour master's rations" : ""}.`, "voyage");
   return { ok: true, state: n, message: rations ? "No supplies to pay for — the harbour master fronted basic rations (75 % loot)." : undefined };
 }
@@ -862,11 +866,11 @@ export function upgradeShip(s: GameState, shipId: string, track: ShipUpgradeId, 
 export function setTrainKind(s: GameState, kind: SoldierKind, now: number): Result {
   const def = CFG.soldiers.kinds[kind];
   if (!def) return { ok: false, error: "Unknown kind of pirate." };
-  if (s.buildings.training_grounds < def.trainingLevel) return { ok: false, error: `${def.name}s are trained from Training Grounds level ${def.trainingLevel}.` };
+  if (s.buildings.training_grounds < def.trainingLevel) return { ok: false, error: `${def.plural} are trained from Training Grounds level ${def.trainingLevel}.` };
   const n = clone(s);
   n.trainKind = kind;
   n.trainAt = now;
-  return { ok: true, state: n, message: `The Training Grounds now trains ${def.name}s.` };
+  return { ok: true, state: n, info: `The Training Grounds now trains ${def.plural}.` };
 }
 
 export function collectCatch(s: GameState, now: number): Result {
