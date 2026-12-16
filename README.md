@@ -62,6 +62,9 @@ Transactions:
 | Gold deployed (owner, "War of Captains Gold", GOLD) | [`ecb2f10c…3272a`](https://stellar.expert/explorer/testnet/tx/ecb2f10ca038cdc2c3474c2a4cb35c0fc4aada678cfd6121663540d5ff03272a) |
 | `set_minter`: the treasury becomes the only minter | [`12c20ccb…4148b`](https://stellar.expert/explorer/testnet/tx/12c20ccb6b4e598b58cf1dee93230861af16bf4e4d66d686da02cd13db54148b) |
 | `web_auth` deployed | [`cd8895cb…fc270`](https://stellar.expert/explorer/testnet/tx/cd8895cb5768c22d5cfed7f9eb42cc00d7310b0fbbbffbe1279696852c9fc270) |
+| Faucet: the treasury mints 2,000,000 test Gold to a captain's account | [`e6497aeb…b7163`](https://stellar.expert/explorer/testnet/tx/e6497aebafde531b43f0aae37edae7c1f8cb1fe2409271eaa1132741ef6b7163) |
+| Deposit: the captain sends 2,000,000 Gold to the treasury | [`1b4960da…5823e`](https://stellar.expert/explorer/testnet/tx/1b4960dab208404c2614bb33b840a5bb6808405c70728a3f12ecbcf8385f823e) |
+| Withdrawal: the treasury pays 19,600 Gold back (20,000 less the 2 % fee) | [`476740ec…6bce4`](https://stellar.expert/explorer/testnet/tx/476740ecab6419c99ec8df9de8a97183655630f4b991dad9016fd17a8966bce4) |
 
 Sign-ins leave no transaction on purpose: they are only simulated.
 
