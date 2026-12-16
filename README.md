@@ -95,8 +95,9 @@ On its first run `npm run demo` writes a `.env` (it is git-ignored) with:
 - **your own copy of the contracts on Stellar Testnet.** It creates a throwaway testnet key, funds it with Friendbot and
   deploys the Gold token and the sign-in contract from the WASM already on chain (the hashes above; if the network no
   longer holds it, it uploads `contracts/wasm/` first), with that key as owner, minter and treasury. It prints the
-  contract ids and transaction links. So the faucet and withdrawals work locally too, and nobody needs our treasury key. `npm run demo -- --shared` uses the project's contracts above
-  instead; then the faucet and withdrawals stay closed, because their key is never in the repository.
+  contract ids and transaction links. So the faucet and withdrawals work locally too, and nobody needs our treasury
+  key. `npm run demo -- --shared` uses the project's contracts above instead; then the faucet and withdrawals stay
+  closed, because their key is never in the repository.
 
 An existing `.env` is used as it is. To start over, delete it.
 
@@ -163,6 +164,19 @@ Not done, or done differently than it may look:
 - **Soroban SDK 28, not 30.** The latest OpenZeppelin Contracts for Stellar (`stellar-tokens` 0.8.0) requires
   `soroban-sdk ^28`. Contracts built with SDK 28 run on Protocol 30 testnet unchanged.
 - The Sea Battle and the 3D island need WebGL.
+
+## Timeline
+
+- **2026-12-14:** the hackathon's submission period opens.
+- **2026-12-15:** work on War of Captains starts, on a local machine and without git. At 21:11 UTC the contracts are
+  deployed to testnet for the first time. The Gold WASM uploaded then
+  ([`c1ec2408…79101`](https://stellar.expert/explorer/testnet/tx/c1ec240804595faeab90df2396d980aef7e5bd28c3cb546814da4ca9a3d79101))
+  is byte for byte `contracts/wasm/gold.wasm`, the code the Gold token runs today. Those first deployments carry an
+  earlier working title in the token's name.
+- **2026-12-16:** the first commit (`3ae2510`) holds all of the work up to that point, because until then the code was
+  not in git. The same day the contracts are redeployed with new admin and treasury keys (the ids above).
+- **From then on** every change is its own commit, pushed to GitHub, which records when each push happened, and checked
+  by CI.
 
 ## Checks
 
