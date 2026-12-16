@@ -2,8 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 
 /**
  * The Stellar services the browser talks to: the RPC (signing and balances), Friendbot (testnet funding for new passkey
- * accounts), the relayer that pays fees for passkey accounts, and the smart-account indexer that finds a passkey's
- * account. STELLAR_RPC_URL / STELLAR_RELAYER_URL add their own origins.
+ * accounts) and the smart-account indexer that finds a passkey's account. The fee relayer is reached through our own
+ * server (api/stellar/relay), so it is not listed. STELLAR_RPC_URL adds its own origin.
  */
 function stellarOrigins(): string {
   const set = new Set([
@@ -12,16 +12,13 @@ function stellarOrigins(): string {
     "https://friendbot.stellar.org",
     "https://horizon-testnet.stellar.org",
     "https://horizon.stellar.org",
-    "https://smart-account-relayer-proxy.sdf-ecosystem.workers.dev",
     "https://testnet.mercurydata.app",
     "https://mainnet.mercurydata.app",
   ]);
-  for (const raw of [process.env.STELLAR_RPC_URL, process.env.STELLAR_RELAYER_URL]) {
-    try {
-      if (raw) set.add(new URL(raw).origin);
-    } catch {
-      // the server refuses to start with a malformed URL anyway (src/lib/env.ts)
-    }
+  try {
+    if (process.env.STELLAR_RPC_URL) set.add(new URL(process.env.STELLAR_RPC_URL).origin);
+  } catch {
+    // the server refuses to start with a malformed URL anyway (src/lib/env.ts)
   }
   return [...set].join(" ");
 }

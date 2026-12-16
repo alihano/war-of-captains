@@ -22,7 +22,6 @@ export interface PublicConfig {
     treasuryAddress: string;
     accountWasmHash: string;
     webauthnVerifier: string;
-    relayerUrl: string;
   };
 }
 
@@ -45,7 +44,6 @@ export function getPublicConfig(): PublicConfig {
       treasuryAddress: s.treasuryAddress,
       accountWasmHash: s.accountWasmHash,
       webauthnVerifier: s.webauthnVerifier,
-      relayerUrl: s.relayerUrl,
     },
   };
 }

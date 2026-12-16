@@ -86,4 +86,6 @@ export const RATE_RULES = {
   gameDepositUser: { limit: 30, windowMs: 60_000 },
   clanMutateUser: { limit: 20, windowMs: 60_000 },
   adminIp: { limit: 120, windowMs: 60_000 },
+  /** Passkey account deploys and Gold transfers passed on to the fee relayer (POST /api/stellar/relay). */
+  relayIp: { limit: 10, windowMs: 60_000 },
 } satisfies Record<string, RateRule>;

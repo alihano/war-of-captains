@@ -31,7 +31,8 @@ function passkeyKit(net: StellarNet): SmartAccountKit {
     networkPassphrase: net.networkPassphrase,
     accountWasmHash: net.accountWasmHash,
     webauthnVerifierAddress: net.webauthnVerifier,
-    relayerUrl: net.relayerUrl,
+    // the public relayer only answers listed origins, so the kit goes through our own server (api/stellar/relay)
+    relayerUrl: `${window.location.origin}/api/stellar/relay`,
     rpName: "War of Captains",
     storage: new IndexedDBStorage(),
   });
@@ -76,7 +77,17 @@ export async function createPasskeyAccount(net: StellarNet, name: string): Promi
 /** Signs in with a passkey made before (on this device or synced to it). */
 export async function connectPasskeyAccount(net: StellarNet): Promise<StellarAccount> {
   const k = passkeyKit(net);
-  await k.connectWallet({ prompt: true });
+  try {
+    await k.connectWallet({ prompt: true });
+  } catch (err) {
+    // a passkey made on this device whose account never reached the chain (say the relayer failed): deploy it now
+    const message = err instanceof Error ? err.message : "";
+    const stuck = (await k.credentials.getPending().catch(() => [])).find((c) => message.includes(c.credentialId));
+    if (!stuck) throw err;
+    const deployed = await k.credentials.deploy(stuck.credentialId, { autoSubmit: true });
+    if (deployed.submitResult && !deployed.submitResult.success) throw new StellarError(deployed.submitResult.error.message);
+    if (!k.isConnected) await k.connectWallet({ contractId: deployed.contractId, credentialId: stuck.credentialId });
+  }
   localStorage.setItem(LAST_KIND, "passkey");
   return passkeyAccount(net, k);
 }
