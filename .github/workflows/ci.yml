@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: Lint, typecheck, unit + integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      # Integration tests start their own embedded PostgreSQL, exactly as on a developer's machine.
+      - run: npm test
+
+  e2e:
+    name: End-to-end (production build + Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Public testnet ids only; no secret is needed or used.
+    env:
+      APP_URL: http://localhost:3100
+      APP_ENV: test
+      SESSION_SECRET: ci-build-session-secret-0123456789-abcdefghijklmnop
+      DATABASE_URL: postgresql://woc:woc_local@127.0.0.1:5435/war_of_captains_e2e
+      STELLAR_NETWORK: testnet
+      STELLAR_GOLD_CONTRACT: CAWAFVV3URQ5NMV4VLOT3EOZE7OPLLKAC4OS5COINL6GWTYDNPGGMQMK
+      STELLAR_WEB_AUTH_CONTRACT: CBSEF6TLSEN4BSPEXAMKNEEKU3AOBETQJC4ZDOEBRJLLNCGWNJUGQNK3
+      STELLAR_TREASURY_ADDRESS: GC2CAHAXY3AN2XP74W3DQTJYWOBK2ICH6LTWVVXZG7XQDMNPHRJVQVCP
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 14
+
+  contracts:
+    name: Soroban contract tests (cargo test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --locked

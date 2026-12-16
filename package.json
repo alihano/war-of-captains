@@ -73,6 +73,7 @@
     "prisma@7.10.1": true,
     "@prisma/engines@7.10.1": true,
     "@embedded-postgres/windows-x64@17.10.0-beta.17": true,
+    "@embedded-postgres/linux-x64@17.10.0-beta.17": true,
     "esbuild@0.28.2": true,
     "unrs-resolver@1.12.2": true
   },

@@ -1,5 +1,7 @@
 # War of Captains
 
+[![CI](https://github.com/alihano/war-of-captains/actions/workflows/ci.yml/badge.svg)](https://github.com/alihano/war-of-captains/actions/workflows/ci.yml)
+
 A pirate idle tycoon on Stellar. Build your island, send your fleet on voyages, fight in the Sea Battle and race for
 Diamonds each week, in the browser. Players sign in with a passkey (a Stellar smart account, no seed phrase, no
 extension, no fee) or with Varial (formerly Freighter), and the game's currency, Gold, is a token on Stellar.
@@ -171,6 +173,9 @@ npm test                      # 169 unit + integration tests (embedded PostgreSQ
 npm run test:e2e              # production build + Playwright
 cargo test                    # Soroban contract tests
 ```
+
+GitHub Actions runs all of them on every push ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)); the
+results are public on the [Actions tab](https://github.com/alihano/war-of-captains/actions).
 
 ## Layout
 
