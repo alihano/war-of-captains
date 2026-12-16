@@ -2,8 +2,7 @@ import { describe, expect, it } from "vitest";
 import { paid } from "../helpers/first-ship";
 import { CLASSIC, islandMap } from "@/components/game3d/island-map";
 import { currentGuideStep, GUIDE_STEPS, guideIntroDue, HANDBOOK } from "@/components/game/guide";
-import { buildPort, chooseFirstShip, collectCatch, collectWood, newGameState, placeBuilding, placeDecor, setTrainKind, settle, startVoyage, type GameState, type Result } from "@/components/game/game-state";
-import { mulberry } from "@/game/economy/simulate";
+import { buildPort, chooseFirstShip, collectCatch, collectWood, newGameState, placeBuilding, placeDecor, setTrainKind, settle, type GameState, type Result } from "@/components/game/game-state";
 import { suggestSpot } from "@/game/placement";
 
 const T0 = 1_700_000_000_000;
@@ -27,7 +26,7 @@ describe("first-time guide", () => {
     expect(currentGuideStep(started())?.id).toBe("captains_house");
   });
 
-  it("walks through every first building, a home and the first voyage; each step is done as soon as it starts", () => {
+  it("walks through every first building and a home, and never sends the ship away; each step is done as soon as it starts", () => {
     let s = started();
     let t = T0 + 15_000;
     const order: string[] = [];
@@ -37,7 +36,6 @@ describe("first-time guide", () => {
       order.push(step.id);
       expect(step.text.length).toBeGreaterThan(40); // says what it is for
       if (step.id === "homes") s = ok(placeDecor(s, "house", suggestSpot(map, s.layout, "house", CLASSIC.houses[0]!, 0)!, t));
-      else if (step.id === "voyage") s = ok(startVoyage(s, s.ships[0]!.id, "coastal_2h", t, mulberry(1)));
       // The guide also has the captain haul wood, land the catch and train pirates — done when the island
       // shows it — and reads out the Sea Battle and the weekly race
       else if (step.id === "wood") {
@@ -59,6 +57,8 @@ describe("first-time guide", () => {
       }
     }
     expect(order).toEqual(GUIDE_STEPS.filter((st) => st.id !== "done").map((st) => st.id));
+    expect(order).not.toContain("voyage");
+    expect(s.ships.every((sh) => !sh.voyage)).toBe(true); // the ship is still home for the Sea Battle step
     expect(currentGuideStep(s)?.id).toBe("done");
     expect(currentGuideStep({ ...s, guide: { seen: ["intro", "gold", "battle", "race", "done"], off: false } })).toBeNull();
   });

@@ -7,8 +7,8 @@ import { ATTACK_MS, HOLD_MS } from "@/game/battle/sites";
 
 /**
  * The first-time guide: the quartermaster introduces the game, walks a new captain through their
- * first buildings and says what each one is for. Build steps and the first voyage are done when the island shows them;
- * the welcome and the last word are done once read. Progress lives with the island (`GameState.guide`).
+ * first buildings and says what each one is for. Build steps are done when the island shows them; the welcome and the
+ * last word are done once read. It never sends a ship on a voyage: the captain's first ship stays home for the Sea Battle. Progress lives with the island (`GameState.guide`).
  */
 export type GuideProgress = NonNullable<GameState["guide"]>;
 
@@ -81,15 +81,6 @@ export const GUIDE_STEPS: GuideStep[] = [
     target: null,
     // the first ship's crew comes with it, so the step is done when the captain picks who trains
     done: (s) => s.trainKind !== undefined,
-  },
-  {
-    id: "voyage",
-    label: "First voyage",
-    title: "Send your ship on a voyage",
-    text: "Your ship and its crew sail out and come home with Diamonds for the weekly race, Wood and now and then a relic. Its supplies are paid when it sets sail; the voyage wears its hull a little.",
-    how: "Tap Voyages (or your ship at the quay), choose a route and send it. When the ship is home, open its chest.",
-    target: { dock: "voyages" },
-    done: (s) => s.voyages > 0 || s.ships.some((sh) => !!sh.voyage),
   },
   {
     id: "gold",
