@@ -1,0 +1,84 @@
+{
+  "name": "war-of-captains",
+  "version": "0.1.0",
+  "private": true,
+  "description": "War of Captains: a pirate idle tycoon on Stellar — passkey sign-in, a Gold token, a server-run island game.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "demo": "node scripts/demo.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "next build && playwright test",
+    "check": "npm run lint && npm run typecheck && npm run test",
+    "db:dev": "node scripts/dev-db.mjs",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "brand": "node scripts/brand.mjs",
+    "admin": "tsx --conditions=react-server --tsconfig tsconfig.json scripts/admin-cli.ts",
+    "seed:demo": "tsx --conditions=react-server --tsconfig tsconfig.json scripts/seed-demo.ts",
+    "postinstall": "prisma generate",
+    "simulate:economy": "tsx --tsconfig tsconfig.json scripts/simulate-economy.ts",
+    "art": "tsx --tsconfig tsconfig.json scripts/build-art.ts",
+    "icons": "node scripts/render-icons.mjs"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "@stellar/freighter-api": "^6.0.1",
+    "@stellar/stellar-sdk": "^17.5.0",
+    "next": "16.4.6",
+    "pg": "8.23.1",
+    "phaser": "3.90.0",
+    "postprocessing": "^6.36.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "smart-account-kit": "^0.11.1",
+    "three": "^0.170.0",
+    "three.quarks": "^0.15.6",
+    "yuka": "^0.7.8",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@playwright/test": "1.64.1",
+    "@tailwindcss/postcss": "4.3.3",
+    "@types/node": "24.19.2",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "^0.170.0",
+    "dotenv": "18.0.8",
+    "embedded-postgres": "17.10.0-beta.17",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.6",
+    "prisma": "7.10.1",
+    "sharp": "0.35.5",
+    "tailwindcss": "4.3.3",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "vitest": "5.0.5"
+  },
+  "allowScripts": {
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true,
+    "@embedded-postgres/windows-x64@17.10.0-beta.17": true,
+    "esbuild@0.28.2": true,
+    "unrs-resolver@1.12.2": true
+  },
+  "overrides": {
+    "effect": "3.22.5",
+    "@stellar/freighter-api": {
+      "semver": "7.8.6"
+    }
+  }
+}

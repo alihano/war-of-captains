@@ -1,0 +1,42 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# prisma generated client
+src/generated/
+
+# env / secrets — never commit real values
+.env
+.env.*
+!.env.example
+
+# local database data (embedded postgres) and test artifacts
+.pgdata/
+.pgdata-test/
+playwright-report/
+test-results/
+coverage/
+blob-report/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+
+# deploy artifacts
+*.tar.gz
+backups/
+
+# trailer renders (scripts/trailer/make.mjs)
+/war-of-captains-trailer*.mp4
+
+# Rust / Stellar
+target/
+.stellar/

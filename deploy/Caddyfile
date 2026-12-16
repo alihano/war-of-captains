@@ -1,0 +1,44 @@
+# Caddy obtains and renews Let's Encrypt certificates automatically for the site addresses below.
+# DNS for both names must point at this server before first start.
+
+{
+	# Uncomment to receive certificate-expiry notices from Let's Encrypt (operator address only):
+	# email you@example.com
+	servers {
+		protocols h1 h2 h3
+	}
+}
+
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}
+
+{$SITE_DOMAIN} {
+	encode zstd gzip
+
+	# Keep API request bodies small (our JSON payloads are < 16 KB).
+	request_body /api/* {
+		max_size 64KB
+	}
+
+	# Brand art is not content-hashed: cache a week. /_next/static is already immutable from Next.js.
+	header /brand/* Cache-Control "public, max-age=604800, stale-while-revalidate=86400"
+
+	header {
+		-Server
+		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+	}
+
+	# Caddy replaces any client-supplied X-Forwarded-For with the real peer address, which the app
+	# trusts (TRUST_PROXY=true) for rate limiting only.
+	reverse_proxy app:3000 {
+		health_uri /api/health
+		health_interval 30s
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

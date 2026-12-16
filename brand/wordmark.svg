@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 430" width="1000" height="430">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff4c2"/><stop offset="0.35" stop-color="#f6d36f"/>
+      <stop offset="0.62" stop-color="#d79a2e"/><stop offset="1" stop-color="#8a5414"/>
+    </linearGradient>
+    <linearGradient id="goldEdge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9a3"/><stop offset="1" stop-color="#a8691a"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a3519"/><stop offset="0.5" stop-color="#3b2110"/><stop offset="1" stop-color="#241206"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5fe0e6"/><stop offset="1" stop-color="#0d6c86"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity="0.55"/>
+    </filter>
+    <filter id="textShadow" x="-5%" y="-20%" width="110%" height="150%">
+      <feDropShadow dx="0" dy="5" stdDeviation="3" flood-color="#1a0c03" flood-opacity="0.9"/>
+    </filter>
+  </defs>
+  <g filter="url(#shadow)">
+    <!-- sea ribbon under the plaque -->
+    <path d="M120 300 C 230 270, 330 360, 500 330 C 670 360, 770 270, 880 300 L 860 350 C 760 320, 660 400, 500 375 C 340 400, 240 320, 140 350 Z" fill="url(#sea)" stroke="#06303d" stroke-width="5"/>
+    <!-- the plaque: a banner with swallow-tailed ends -->
+    <path d="M70 130 L 150 112 Q 500 60 850 112 L 930 130 L 895 200 L 930 270 L 850 288 Q 500 245 150 288 L 70 270 L 105 200 Z"
+          fill="url(#wood)" stroke="url(#goldEdge)" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M150 128 Q 500 82 850 128 L 850 272 Q 500 230 150 272 Z" fill="none" stroke="#c99436" stroke-opacity="0.55" stroke-width="3"/>
+    <!-- rope -->
+    <path d="M150 300 Q 500 262 850 300" fill="none" stroke="#c9a35a" stroke-width="7" stroke-dasharray="14 7" stroke-linecap="round"/>
+    <!-- crown jewel on top -->
+    <path d="M500 40 L 512 84 L 556 96 L 512 108 L 500 152 L 488 108 L 444 96 L 488 84 Z" fill="url(#gold)" stroke="#5a3519" stroke-width="4" stroke-linejoin="round" transform="translate(0 -6) scale(1) "/>
+    <circle cx="500" cy="96" r="13" fill="#38d4dd" stroke="#f6d36f" stroke-width="5"/>
+    <!-- anchor at the bottom -->
+    <g transform="translate(500 360)" fill="url(#gold)" stroke="#3b2110" stroke-width="4" stroke-linejoin="round">
+      <circle cx="0" cy="-40" r="11" fill="none" stroke="url(#gold)" stroke-width="8"/>
+      <rect x="-6" y="-30" width="12" height="62" rx="4"/>
+      <rect x="-28" y="-20" width="56" height="10" rx="4"/>
+      <path d="M-44 6 Q -36 40 0 44 Q 36 40 44 6 L 54 12 L 44 -6 L 30 4 L 36 8 Q 30 30 0 32 Q -30 30 -36 8 L -30 4 L -44 -6 L -54 12 Z"/>
+    </g>
+  </g>
+  <g font-family="Cinzel" text-anchor="middle" filter="url(#textShadow)">
+    <text x="500" y="152" font-size="46" font-weight="700" letter-spacing="14" fill="url(#gold)" stroke="#1a0c03" stroke-width="7" paint-order="stroke">— WAR OF —</text>
+    <text x="500" y="250" font-size="112" font-weight="900" letter-spacing="4" fill="url(#gold)" stroke="#1a0c03" stroke-width="14" paint-order="stroke" textLength="700" lengthAdjust="spacingAndGlyphs">CAPTAINS</text>
+    <text x="500" y="250" font-size="112" font-weight="900" letter-spacing="4" fill="none" stroke="#fff4c2" stroke-opacity="0.35" stroke-width="2" textLength="700" lengthAdjust="spacingAndGlyphs">CAPTAINS</text>
+  </g>
+</svg>

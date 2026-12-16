@@ -1,0 +1,12 @@
+# Override for a VPS where another web server (nginx) already owns ports 80/443 — e.g. the server that
+# also hosts Giwa Signals. Caddy is switched off and the app is published ONLY on the loopback
+# interface, for nginx to proxy to (deploy/nginx/war-of-captains.conf). Postgres stays internal.
+#
+# Enable by adding this line to .env (every `docker compose` command and the deploy scripts pick it up):
+#   COMPOSE_FILE=docker-compose.yml:deploy/compose.nginx.yml
+services:
+  caddy:
+    profiles: ["disabled"]
+  app:
+    ports:
+      - "127.0.0.1:${APP_HOST_PORT:-3001}:3000"

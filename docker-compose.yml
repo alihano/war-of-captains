@@ -1,0 +1,128 @@
+# War of Captains production stack for a single VPS.
+#
+#   caddy  — public :80/:443, automatic Let's Encrypt TLS, www → apex redirect
+#   app    — Next.js (internal :3000, never published)
+#   db     — PostgreSQL 17 on an INTERNAL network (no published port, no internet egress)
+#   migrate— one-shot `prisma migrate deploy` before the app starts
+#   tools  — on-demand container for the admin CLI / backups (profile "tools")
+#
+# Usage:  docker compose up -d --build        (see README → Deployment)
+
+name: war-of-captains
+
+x-db-url: &db-url postgresql://${POSTGRES_USER:-woc}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-war_of_captains}
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-war_of_captains}
+      POSTGRES_USER: ${POSTGRES_USER:-woc}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    # Modest settings for a 4 GB VPS shared with the app and Caddy.
+    command:
+      - postgres
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - effective_cache_size=768MB
+      - -c
+      - work_mem=4MB
+      - -c
+      - maintenance_work_mem=64MB
+      - -c
+      - max_connections=40
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [backend]
+    mem_limit: 1g
+    shm_size: 128m
+
+  migrate:
+    build:
+      context: .
+      target: tools
+      args:
+        NEXT_PUBLIC_SEASON_START: ${NEXT_PUBLIC_SEASON_START:-}
+    image: war-of-captains-tools:latest
+    environment:
+      DATABASE_URL: *db-url
+    command: ["npx", "prisma", "migrate", "deploy"]
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [backend]
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      target: runner
+      args:
+        NEXT_PUBLIC_SEASON_START: ${NEXT_PUBLIC_SEASON_START:-}
+    image: war-of-captains-app:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: *db-url
+      # Caddy is the only client of the app and sets X-Forwarded-For to the real visitor IP.
+      TRUST_PROXY: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    networks: [backend, web]
+    mem_limit: 1500m
+    # One shared vCPU: a flood here must leave room for nginx and the other site on the server.
+    cpus: 0.75
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:-example.com}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [app]
+    networks: [web]
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  tools:
+    image: war-of-captains-tools:latest
+    profiles: ["tools"]
+    env_file: .env
+    environment:
+      DATABASE_URL: *db-url
+    networks: [backend, web]
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
+
+networks:
+  backend:
+    internal: true
+  web:

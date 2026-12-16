@@ -1,0 +1,230 @@
+// War of Captains data model.
+//
+// Invariants enforced by the database (see the migration for the raw SQL parts):
+//  * one captain per Stellar account (G… or a passkey smart account C…) -> users.wallet_address UNIQUE + CHECK
+//  * a captain's Stellar account never changes                           -> trigger users_wallet_immutable
+//  * audit rows are append-only                                          -> trigger audit_append_only
+//  * one clan per captain, one leader per clan                           -> clan_members PK + partial UNIQUE (leader)
+//  * a deposit transaction is credited once, a withdrawal is sent once   -> UNIQUE tx_hash
+//
+// There is intentionally NO email column anywhere.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                  String    @id @default(uuid()) @db.Uuid
+  /// The Stellar account the captain proved at sign-in: a G… account or a passkey smart account (C…). Case-sensitive.
+  walletAddress       String    @unique @map("wallet_address") @db.VarChar(56)
+  /// The captain's chosen name, shown on leaderboards and clan rosters.
+  name                String    @db.VarChar(24)
+  /// Barred by an admin: can't play, hidden from the leaderboards.
+  isBanned            Boolean   @default(false) @map("is_banned")
+  bannedAt            DateTime? @map("banned_at") @db.Timestamptz(3)
+  moderationNote      String?   @map("moderation_note") @db.VarChar(500)
+  deletionRequestedAt DateTime? @map("deletion_requested_at") @db.Timestamptz(3)
+  /// Testnet only: when the captain last took Gold from the faucet.
+  faucetAt            DateTime? @map("faucet_at") @db.Timestamptz(3)
+  /// Only ever true for local DEMO_AUTH accounts; production refuses demo auth.
+  isDemo              Boolean   @default(false) @map("is_demo")
+  lastSeenAt          DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  sessions        Session[]
+  clanMember      ClanMember?
+  gameProfile     GameProfile?
+  gameIsland      GameIsland?
+  gameDeposits    GameDeposit[]
+  gameWithdrawals GameWithdrawal[]
+
+  @@index([createdAt])
+  @@map("users")
+}
+
+/// Server-side session. The cookie carries a random token; only its SHA-256 hash is stored.
+/// `walletAddress` is set once the Stellar account is proven; `userId` once it is bound to a captain.
+model Session {
+  id               String    @id @default(uuid()) @db.Uuid
+  tokenHash        String    @unique @map("token_hash") @db.Char(64)
+  walletAddress    String?   @map("wallet_address") @db.VarChar(56)
+  walletVerifiedAt DateTime? @map("wallet_verified_at") @db.Timestamptz(3)
+  userId           String?   @map("user_id") @db.Uuid
+  user             User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSeenAt       DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz(3)
+
+  nonces AuthNonce[]
+
+  @@index([expiresAt])
+  @@index([userId])
+  @@map("sessions")
+}
+
+/// One-time sign-in challenge. Stored hashed, bound to the issuing session and account, consumed atomically (`used_at`)
+/// before the signature is checked so it can never be replayed.
+model AuthNonce {
+  id            String    @id @default(uuid()) @db.Uuid
+  nonceHash     String    @unique @map("nonce_hash") @db.Char(64)
+  sessionId     String    @map("session_id") @db.Uuid
+  session       Session   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  walletAddress String    @map("wallet_address") @db.VarChar(56)
+  expiresAt     DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt        DateTime? @map("used_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("auth_nonces")
+}
+
+enum AuditAction {
+  SESSION_LOGIN
+  CAPTAIN_CREATED
+  NAME_CHANGED
+  DELETION_REQUESTED
+  ADMIN_BANNED
+  ADMIN_UNBANNED
+  ADMIN_DELETED
+
+  @@map("audit_action")
+}
+
+/// Append-only audit trail. No foreign key on purpose: rows survive account deletion, and metadata stays minimal (ids and
+/// reasons; no addresses or IPs).
+model Audit {
+  id        BigInt      @id @default(autoincrement())
+  userId    String?     @map("user_id") @db.Uuid
+  actor     String      @default("system") @db.VarChar(64)
+  action    AuditAction
+  metadata  Json?
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([userId])
+  @@index([action, createdAt])
+  @@map("audit")
+}
+
+/// A pirate clan: any captain can found one for free; up to 30 members.
+model Clan {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @db.VarChar(24)
+  /// Lower-cased name: names are unique whatever their case.
+  nameKey     String   @unique @map("name_key") @db.VarChar(24)
+  /// 3–5 upper-case letters or digits, shown in brackets: [SKULL].
+  tag         String   @unique @db.VarChar(5)
+  description String   @default("") @db.VarChar(160)
+  /// One of the preset clan flags.
+  flag        Int      @default(0) @db.SmallInt
+  /// Open: any captain may join; closed: nobody new may join.
+  isOpen      Boolean  @default(true) @map("is_open")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  members ClanMember[]
+
+  @@map("clans")
+}
+
+enum ClanRole {
+  LEADER
+  OFFICER
+  MEMBER
+}
+
+/// A captain's place in a clan: one clan per captain (the primary key), one LEADER per clan (partial unique index).
+model ClanMember {
+  userId   String   @id @map("user_id") @db.Uuid
+  clanId   String   @map("clan_id") @db.Uuid
+  role     ClanRole @default(MEMBER)
+  joinedAt DateTime @default(now()) @map("joined_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clan Clan @relation(fields: [clanId], references: [id], onDelete: Cascade)
+
+  @@index([clanId, role])
+  @@map("clan_members")
+}
+
+/// The captain's island as the leaderboards see it, written by the server after every action.
+model GameProfile {
+  userId         String   @id @map("user_id") @db.Uuid
+  /// Gold brought home from voyages, in total.
+  goldEarned     BigInt   @default(0) @map("gold_earned")
+  islandLevel    Int      @default(0) @map("island_level") @db.SmallInt
+  voyages        Int      @default(0)
+  /// The weekly race: the Diamonds the captain earned in week `diamondsWeekNo` (game/season.ts), and in total.
+  diamondsWeekNo Int      @default(0) @map("diamonds_week_no")
+  diamondsWeek   Int      @default(0) @map("diamonds_week")
+  diamondsTotal  BigInt   @default(0) @map("diamonds_total")
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([goldEarned(sort: Desc)])
+  @@index([diamondsWeekNo, diamondsWeek(sort: Desc)])
+  @@map("game_profiles")
+}
+
+/// The captain's island, kept on the server: the game's state as JSON (components/game/preview-state.ts), changed only by
+/// the server applying the captain's actions with its own clock and dice. `rev` goes up with every change.
+model GameIsland {
+  userId    String   @id @map("user_id") @db.Uuid
+  state     Json
+  rev       Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("game_islands")
+}
+
+/// Gold brought into the game: a transfer of the Gold token from the captain's Stellar account to the game treasury,
+/// checked on the network and credited once (a transaction is never credited twice) as Gold on their island.
+model GameDeposit {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  txHash      String   @unique @map("tx_hash") @db.Char(64)
+  fromAddress String   @map("from_address") @db.VarChar(56)
+  /// The token amount in its smallest unit, as a decimal string.
+  amount      String   @db.VarChar(80)
+  gold        BigInt
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("game_deposits")
+}
+
+/// Gold taken out of the game: the Gold leaves the island when the request is made, and the treasury sends the token,
+/// less the flat claim fee, to the account the captain signed in with. `txHash` is written before anything else happens
+/// to the row, so a payout is never sent twice.
+model GameWithdrawal {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  toAddress String   @map("to_address") @db.VarChar(56)
+  gold      BigInt
+  /// The token amount sent (smallest unit, decimal string) and the fee kept (Gold).
+  amount    String   @db.VarChar(80)
+  feeGold   BigInt   @map("fee_gold")
+  /// pending (waits its turn) | review (above the limit: the admin approves) | sending | sent | failed | rejected
+  status    String   @db.VarChar(12)
+  txHash    String?  @unique @map("tx_hash") @db.Char(64)
+  note      String?  @db.VarChar(300)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+  @@map("game_withdrawals")
+}
