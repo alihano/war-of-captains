@@ -79,8 +79,8 @@ describe("the island on the server", () => {
     const a = await captain();
     expect((await new TestBrowser().json(depositGET, "GET", "/api/game/deposit")).body).toMatchObject({
       open: true,
-      token: "CAXV7O4ZSPPYSMM3SOS2AA5YGRQELK4JILGOMJT2R4FTVHOVWWZYK4V5",
-      depositTo: "GDPL37BXWASPGBCU72S7ZMUW55VOT7RK6CNL772J4EHMP2JROHTJSWJC",
+      token: "CAWAFVV3URQ5NMV4VLOT3EOZE7OPLLKAC4OS5COINL6GWTYDNPGGMQMK",
+      depositTo: "GC2CAHAXY3AN2XP74W3DQTJYWOBK2ICH6LTWVVXZG7XQDMNPHRJVQVCP",
     });
     expect((await new TestBrowser().json(depositPOST, "POST", "/api/game/deposit", { json: { txHash: TX(1) } })).status).toBe(401);
     expect((await a.browser.json(depositPOST, "POST", "/api/game/deposit", { json: { txHash: "0x" + TX(1).slice(2) } })).status).toBe(400);

@@ -26,8 +26,8 @@ import { getDb } from "@/lib/db/prisma";
 import { TestBrowser } from "../helpers/client";
 import { resetDb } from "../helpers/db";
 
-const WEB_AUTH = "CBB3OF2GY52KOUM54WRLB2FHOEHTKXCM37RRYSTCH56N3L57TP5I26AP";
-const GOLD = "CAXV7O4ZSPPYSMM3SOS2AA5YGRQELK4JILGOMJT2R4FTVHOVWWZYK4V5";
+const WEB_AUTH = "CBSEF6TLSEN4BSPEXAMKNEEKU3AOBETQJC4ZDOEBRJLLNCGWNJUGQNK3";
+const GOLD = "CAWAFVV3URQ5NMV4VLOT3EOZE7OPLLKAC4OS5COINL6GWTYDNPGGMQMK";
 
 const invocation = (contract: string, fn: string, args: xdr.ScVal[]) =>
   new xdr.SorobanAuthorizedInvocation({

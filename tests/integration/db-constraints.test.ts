@@ -14,7 +14,7 @@ describe("database integrity guards (real PostgreSQL)", () => {
   });
 
   it("accepts G… and C… addresses and rejects anything else", async () => {
-    await expect(createUser({ walletAddress: "CAXV7O4ZSPPYSMM3SOS2AA5YGRQELK4JILGOMJT2R4FTVHOVWWZYK4V5" })).resolves.toBeTruthy();
+    await expect(createUser({ walletAddress: "CAWAFVV3URQ5NMV4VLOT3EOZE7OPLLKAC4OS5COINL6GWTYDNPGGMQMK" })).resolves.toBeTruthy();
     await expect(createUser({ walletAddress: "0xabcdef0123456789abcdef0123456789abcdef01" })).rejects.toThrow();
     await expect(createUser({ walletAddress: testAccount().toLowerCase() })).rejects.toThrow();
     await expect(createUser({ walletAddress: "not-an-account" })).rejects.toThrow();

@@ -43,14 +43,14 @@ crosses between the game and the chain.
 
 ## On Stellar (Testnet)
 
-The project's own deployment, made with `scripts/deploy.sh testnet`:
+The project's own deployment, from the WASM that `stellar contract build` makes of `contracts/` (hashes below):
 
 | | Address | Explorer |
 | --- | --- | --- |
-| Gold token | `CAXV7O4ZSPPYSMM3SOS2AA5YGRQELK4JILGOMJT2R4FTVHOVWWZYK4V5` | [stellar.expert](https://stellar.expert/explorer/testnet/contract/CAXV7O4ZSPPYSMM3SOS2AA5YGRQELK4JILGOMJT2R4FTVHOVWWZYK4V5) |
-| Sign-in (`web_auth`) | `CBB3OF2GY52KOUM54WRLB2FHOEHTKXCM37RRYSTCH56N3L57TP5I26AP` | [stellar.expert](https://stellar.expert/explorer/testnet/contract/CBB3OF2GY52KOUM54WRLB2FHOEHTKXCM37RRYSTCH56N3L57TP5I26AP) |
-| Treasury (minter) | `GDPL37BXWASPGBCU72S7ZMUW55VOT7RK6CNL772J4EHMP2JROHTJSWJC` | [stellar.expert](https://stellar.expert/explorer/testnet/account/GDPL37BXWASPGBCU72S7ZMUW55VOT7RK6CNL772J4EHMP2JROHTJSWJC) |
-| Admin (token owner) | `GAN26AGWSQBDTAVRH2U5YQJ7NR357GPMCCUGK4F75E3T2NL73TBXSR3O` | [stellar.expert](https://stellar.expert/explorer/testnet/account/GAN26AGWSQBDTAVRH2U5YQJ7NR357GPMCCUGK4F75E3T2NL73TBXSR3O) |
+| Gold token | `CAWAFVV3URQ5NMV4VLOT3EOZE7OPLLKAC4OS5COINL6GWTYDNPGGMQMK` | [stellar.expert](https://stellar.expert/explorer/testnet/contract/CAWAFVV3URQ5NMV4VLOT3EOZE7OPLLKAC4OS5COINL6GWTYDNPGGMQMK) |
+| Sign-in (`web_auth`) | `CBSEF6TLSEN4BSPEXAMKNEEKU3AOBETQJC4ZDOEBRJLLNCGWNJUGQNK3` | [stellar.expert](https://stellar.expert/explorer/testnet/contract/CBSEF6TLSEN4BSPEXAMKNEEKU3AOBETQJC4ZDOEBRJLLNCGWNJUGQNK3) |
+| Treasury (minter) | `GC2CAHAXY3AN2XP74W3DQTJYWOBK2ICH6LTWVVXZG7XQDMNPHRJVQVCP` | [stellar.expert](https://stellar.expert/explorer/testnet/account/GC2CAHAXY3AN2XP74W3DQTJYWOBK2ICH6LTWVVXZG7XQDMNPHRJVQVCP) |
+| Admin (token owner) | `GASTCVZ7GWAGBJ4YMVWXDJ6L5AZZPISINIQEHXRQKNZQW4FCAA7UOZD6` | [stellar.expert](https://stellar.expert/explorer/testnet/account/GASTCVZ7GWAGBJ4YMVWXDJ6L5AZZPISINIQEHXRQKNZQW4FCAA7UOZD6) |
 
 WASM hashes: Gold `cb9a790c909be4a86b82dda77970b22abf032e0b9455d21aa02878f474a55e8e`, web_auth
 `76f99414ce7dd91d6a6a684a2bdf7b4fe4f0c494857da1b17a3735bf59db9886`.
@@ -59,11 +59,9 @@ Transactions:
 
 | What | Transaction |
 | --- | --- |
-| Gold deployed (owner, "War of Captains Gold", GOLD) | [`60829e05…34de4`](https://stellar.expert/explorer/testnet/tx/60829e0594998e8cf81c7e96605a2b6405af9f8612a2a029075c7294eef34de4) |
-| `set_minter`: the treasury becomes the only minter | [`818e439a…a5a4b`](https://stellar.expert/explorer/testnet/tx/818e439aa41fbdf90ec3497ced24ab8f2d66587a6743013edad166a2c46e5a4b) |
-| `web_auth` deployed | [`c81ecf94…46e00`](https://stellar.expert/explorer/testnet/tx/c81ecf94134081ad4585f7ae51044a29385d306c33c3dbf86b11e2f2c5246e00) |
-| Faucet: the treasury mints 2,000,000 test Gold to a captain | [`591693e8…3ec16c`](https://stellar.expert/explorer/testnet/tx/591693e821fbcd541842b9f8a6a4add13cc7c79ef991016c5f461df7da7ec16c) |
-| Deposit: the captain sends 2,000,000 Gold to the treasury | [`af67e9af…bc96`](https://stellar.expert/explorer/testnet/tx/af67e9af3a2273e58fd3c2cd4a009992246155540d3812cc8c264538ecc3bc96) |
+| Gold deployed (owner, "War of Captains Gold", GOLD) | [`ecb2f10c…3272a`](https://stellar.expert/explorer/testnet/tx/ecb2f10ca038cdc2c3474c2a4cb35c0fc4aada678cfd6121663540d5ff03272a) |
+| `set_minter`: the treasury becomes the only minter | [`12c20ccb…4148b`](https://stellar.expert/explorer/testnet/tx/12c20ccb6b4e598b58cf1dee93230861af16bf4e4d66d686da02cd13db54148b) |
+| `web_auth` deployed | [`cd8895cb…fc270`](https://stellar.expert/explorer/testnet/tx/cd8895cb5768c22d5cfed7f9eb42cc00d7310b0fbbbffbe1279696852c9fc270) |
 
 Sign-ins leave no transaction on purpose: they are only simulated.
 
