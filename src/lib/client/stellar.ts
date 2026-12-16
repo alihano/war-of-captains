@@ -1,7 +1,7 @@
 // The player's Stellar account in the browser: a passkey smart account (no extension, no seed phrase, fees paid by the
 // relayer) or Varial. It signs the sign-in request and sends Gold; everything else happens on the server.
 import * as freighter from "@stellar/freighter-api";
-import { Address, Asset, authorizeEntry, contract, nativeToScVal, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
+import { Address, authorizeEntry, contract, nativeToScVal, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { IndexedDBStorage, SmartAccountKit } from "smart-account-kit";
 import type { PublicConfig } from "@/lib/public-config";
 
@@ -63,11 +63,8 @@ function passkeyAccount(net: StellarNet, k: SmartAccountKit): StellarAccount {
 /** Creates a passkey on this device and deploys a smart account for it. */
 export async function createPasskeyAccount(net: StellarNet, name: string): Promise<StellarAccount> {
   const k = passkeyKit(net);
-  const created = await k.createWallet("War of Captains", name, {
-    autoSubmit: true,
-    autoFund: net.friendbot !== null,
-    nativeTokenContract: Asset.native().contractId(net.networkPassphrase),
-  });
+  // no XLM funding: the relayer pays the fees, and the account only ever holds Gold
+  const created = await k.createWallet("War of Captains", name, { autoSubmit: true });
   if (created.submitResult && !created.submitResult.success) throw new StellarError(created.submitResult.error.message);
   if (!k.isConnected) await k.connectWallet({ contractId: created.contractId, credentialId: created.credentialId });
   localStorage.setItem(LAST_KIND, "passkey");

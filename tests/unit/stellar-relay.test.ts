@@ -5,7 +5,6 @@ import { checkRelayRequest, RelayRefused } from "@/lib/stellar/relay";
 const rules = {
   accountWasmHash: "c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1",
   goldContract: "CAWAFVV3URQ5NMV4VLOT3EOZE7OPLLKAC4OS5COINL6GWTYDNPGGMQMK",
-  networkPassphrase: Networks.TESTNET,
 };
 const someone = Keypair.random().publicKey();
 
@@ -30,13 +29,13 @@ const addressAuth = new xdr.SorobanAuthorizationEntry({
 const sourceAuth = new xdr.SorobanAuthorizationEntry({ credentials: xdr.SorobanCredentials.sorobanCredentialsSourceAccount(), rootInvocation: invocation }).toXDR("base64");
 
 describe("passkey relay rules", () => {
-  it("passes a passkey account deploy and Gold or XLM transfers", () => {
+  it("passes a passkey account deploy and Gold transfers", () => {
     expect(() => checkRelayRequest(deploy(rules.accountWasmHash), [addressAuth], rules)).not.toThrow();
     expect(() => checkRelayRequest(call(rules.goldContract, "transfer"), [addressAuth], rules)).not.toThrow();
-    expect(() => checkRelayRequest(call(Asset.native().contractId(Networks.TESTNET), "transfer"), [], rules)).not.toThrow();
   });
 
-  it("refuses other contracts, other functions and other WASM", () => {
+  it("refuses other contracts (XLM too), other functions and other WASM", () => {
+    expect(() => checkRelayRequest(call(Asset.native().contractId(Networks.TESTNET), "transfer"), [addressAuth], rules)).toThrow(RelayRefused);
     expect(() => checkRelayRequest(deploy("00".repeat(32)), [addressAuth], rules)).toThrow(RelayRefused);
     expect(() => checkRelayRequest(call(rules.goldContract, "mint"), [addressAuth], rules)).toThrow(RelayRefused);
     expect(() => checkRelayRequest(call("CBSEF6TLSEN4BSPEXAMKNEEKU3AOBETQJC4ZDOEBRJLLNCGWNJUGQNK3", "transfer"), [addressAuth], rules)).toThrow(RelayRefused);

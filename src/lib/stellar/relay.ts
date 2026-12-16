@@ -1,17 +1,16 @@
-import { Address, Asset, xdr } from "@stellar/stellar-sdk";
+import { Address, xdr } from "@stellar/stellar-sdk";
 
 /**
  * What the passkey relay (POST /api/stellar/relay) passes on to the fee-paying relayer. The public relayer only answers
  * browsers from origins on its own list, so the browser's passkey kit sends `{ func, auth }` here and the server forwards
  * it. To keep that from becoming an open fee tap, only the game's own calls go through:
  *  - deploying a passkey smart account (the configured account WASM, nothing else), and
- *  - `transfer` on the Gold token or on native XLM (sending Gold to the treasury; funding a new account on testnet).
+ *  - `transfer` on the Gold token (a captain sending Gold to the treasury).
  * Every auth entry must be an address credential: the relayer's own accounts must never be what authorizes the call.
  */
 export interface RelayRules {
   accountWasmHash: string;
   goldContract: string;
-  networkPassphrase: string;
 }
 
 export class RelayRefused extends Error {}
@@ -36,9 +35,8 @@ export function checkRelayRequest(func: string, auth: string[], rules: RelayRule
     case "hostFunctionTypeInvokeContract": {
       const call = host.invokeContract;
       const contract = Address.fromScAddress(call.contractAddress).toString();
-      const allowed = [rules.goldContract, Asset.native().contractId(rules.networkPassphrase)];
-      if (!allowed.includes(contract) || call.functionName.toString() !== "transfer") {
-        throw new RelayRefused("only Gold and XLM transfers are relayed");
+      if (contract !== rules.goldContract || call.functionName.toString() !== "transfer") {
+        throw new RelayRefused("only Gold transfers are relayed");
       }
       break;
     }
