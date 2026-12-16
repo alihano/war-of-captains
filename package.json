@@ -12,6 +12,7 @@
     "build": "next build",
     "start": "next start",
     "demo": "node scripts/demo.mjs",
+    "keep-alive": "node scripts/keep-alive.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

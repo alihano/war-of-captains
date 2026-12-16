@@ -68,6 +68,13 @@ Transactions:
 
 Sign-ins leave no transaction on purpose: they are only simulated.
 
+**Keeping it live.** Soroban archives contract code and instances whose time to live runs out. `npm run keep-alive`
+extends both WASMs and both contract instances (anyone can run it; a throwaway Friendbot key pays the fee). On
+2026-12-16 it set them to live until ledger 8,284,467, about April 2027
+([`bf67a108…f1c72`](https://stellar.expert/explorer/testnet/tx/bf67a108a9308bc0624271377c8f6b76433763d6d6c80a467f2724dbf49f1c72)).
+`contracts/wasm/` holds the two WASMs exactly as they are on chain (their sha256 is the hash above), so `npm run demo`
+can upload them again after a testnet reset.
+
 ## How to run
 
 **Requirements:** Node 22.12 or newer and an internet connection (Stellar Testnet). PostgreSQL is optional: the demo
@@ -84,9 +91,9 @@ On its first run `npm run demo` writes a `.env` (it is git-ignored) with:
 
 - a random `SESSION_SECRET`;
 - **your own copy of the contracts on Stellar Testnet.** It creates a throwaway testnet key, funds it with Friendbot and
-  deploys the Gold token and the sign-in contract from the WASM already on chain (the hashes above), with that key as
-  owner, minter and treasury. It prints the contract ids and transaction links. So the faucet and withdrawals work
-  locally too, and nobody needs our treasury key. `npm run demo -- --shared` uses the project's contracts above
+  deploys the Gold token and the sign-in contract from the WASM already on chain (the hashes above; if the network no
+  longer holds it, it uploads `contracts/wasm/` first), with that key as owner, minter and treasury. It prints the
+  contract ids and transaction links. So the faucet and withdrawals work locally too, and nobody needs our treasury key. `npm run demo -- --shared` uses the project's contracts above
   instead; then the faucet and withdrawals stay closed, because their key is never in the repository.
 
 An existing `.env` is used as it is. To start over, delete it.
@@ -175,8 +182,8 @@ cargo test                    # Soroban contract tests
 | `src/lib/auth`, `src/lib/stellar`, `src/lib/client/stellar.ts` | Sessions, the Stellar sign-in, the Gold token and treasury, the browser wallet |
 | `src/lib/game` | The island on the server, deposits, withdrawals, clans, leaderboards |
 | `prisma` | Database schema and migrations |
-| `contracts` | Soroban contracts (`gold`, `web-auth`) and their tests |
-| `scripts` | `demo.mjs` (one-command run), `deploy.sh` (contracts), admin CLI, economy simulation |
+| `contracts` | Soroban contracts (`gold`, `web-auth`) and their tests; `contracts/wasm` holds the deployed WASMs |
+| `scripts` | `demo.mjs` (one-command run), `keep-alive.mjs` (testnet TTL), `deploy.sh` (contracts), admin CLI, economy simulation |
 | `deploy` | Docker, Caddy and nginx deployment |
 | `brand` | Logo sources. `npm run brand` renders them into `public/brand` and the site icons |
 
