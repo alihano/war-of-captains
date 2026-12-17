@@ -279,7 +279,7 @@ function Game({ manifest }: { manifest: GameManifest }) {
       )}
       {!ready ? <div className="pointer-events-none absolute inset-0"><Loading text="Raising the sails…" /></div> : null}
 
-      <TopBar game={game} tod={tod} setTod={setTod} onGuide={() => setGuideList((v) => !v)} />
+      <TopBar game={game} tod={tod} setTod={setTod} onGuide={() => setGuideList((v) => !v)} onGold={() => open("vault")} />
       {game.mode === "local" ? <LocalBanner onReset={game.reset} panelOpen={!!activePanel} /> : null}
 
       {/* drawn pictures with their names, like Build and Battle */}
@@ -482,7 +482,7 @@ function DiamondChip({ s, now }: { s: GameState; now: number }) {
   );
 }
 
-function TopBar({ game, tod, setTod, onGuide }: { game: IslandGame; tod: TimeOfDay; setTod: (t: TimeOfDay) => void; onGuide: () => void }) {
+function TopBar({ game, tod, setTod, onGuide, onGold }: { game: IslandGame; tod: TimeOfDay; setTod: (t: TimeOfDay) => void; onGuide: () => void; onGold: () => void }) {
   const s = game.state;
   const at = Math.max(0, TODS.findIndex(([id]) => id === tod));
   const current = TODS[at]!;
@@ -504,11 +504,18 @@ function TopBar({ game, tod, setTod, onGuide }: { game: IslandGame; tod: TimeOfD
         <span className="hidden sm:inline">Island</span> Lv {level(s)}
       </span>
       <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto md:gap-2" aria-label="Resources">
-        <span className="g-chip" title={`Gold — vault holds ${fmt(goldCap(s))}`}>
+        {/* the Gold figure opens the Treasure Vault: bring Gold in, take it out */}
+        <button
+          type="button"
+          className="g-chip shrink-0 cursor-pointer hover:bg-[#f0c96b]/15"
+          title={`Gold — vault holds ${fmt(goldCap(s))}. Tap to bring Gold in or withdraw it.`}
+          aria-label={`Gold: ${fmt(s.wallet.gold)} of ${fmt(goldCap(s))}. Open the Treasure Vault to deposit or withdraw`}
+          onClick={onGold}
+        >
           <ResourceIcon id="gold" scale={1} />
           <span className="g-num text-sm">{fmt(s.wallet.gold)}</span>
           <span className="hidden text-[11px] opacity-60 md:inline">/ {fmt(goldCap(s))}</span>
-        </span>
+        </button>
         <DiamondChip s={s} now={game.now} />
         {(
           [
