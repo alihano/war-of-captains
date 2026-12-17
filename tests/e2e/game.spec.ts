@@ -191,7 +191,7 @@ test.describe("island game", () => {
     await pickFirstShip(page);
     const dock = page.getByRole("navigation", { name: "Island" });
     const cases = [
-      ["Voyages", "/expeditions", "Expeditions"],
+      ["Voyages", "/expeditions", "Voyages"],
       ["Fleet", "/fleet", "My Fleet"],
       ["Shipyard", "/shipyard", "Shipyard"],
       ["Vault", "/vault", "Treasure Vault"],
@@ -216,11 +216,11 @@ test.describe("island game", () => {
     await seed(page, restoredIsland(Date.now()));
     await openIsland(page, "/expeditions");
     await pickFirstShip(page);
-    const panel = page.getByRole("complementary", { name: "Expeditions" });
+    const panel = page.getByRole("complementary", { name: "Voyages" });
     await panel.getByRole("button", { name: "Send Sea Wren" }).first().click();
     await expect(page.getByLabel("Resources")).toContainText(fmt(AFTER_SUPPLIES));
     await expect(panel.getByText("Coastal Treasure Run").first()).toBeVisible();
-    await expect(panel.getByText(/^1:\d\d:\d\d$/).first()).toBeVisible(); // a real 2 h countdown
+    await expect(panel.getByText(/^(1:00|0:\d\d)$/).first()).toBeVisible(); // a captain's first voyage is back in a minute
     // progress survives a reload (local save)
     await page.reload();
     await expect(page.getByLabel("Resources")).toContainText(fmt(AFTER_SUPPLIES), { timeout: 30_000 });
@@ -234,7 +234,7 @@ test.describe("island game", () => {
     await seed(page, r.state);
 
     await openIsland(page, "/expeditions");
-    await page.getByRole("complementary", { name: "Expeditions" }).getByRole("button", { name: "Collect" }).click();
+    await page.getByRole("complementary", { name: "Voyages" }).getByRole("button", { name: "Collect" }).click();
     const chest = page.getByRole("dialog", { name: "Treasure chest" });
     await expect(chest).toContainText("Sea Wren is home!");
     await chest.getByRole("button", { name: "Open the chest" }).click();
@@ -301,7 +301,7 @@ test.describe("island game", () => {
     await openIsland(page);
     await page.getByRole("navigation", { name: "Island" }).getByRole("button", { name: "Leaderboard" }).click();
     const panel = page.getByRole("complementary", { name: "Clans & leaderboard" });
-    await expect(panel.getByRole("region", { name: "Leaderboard" })).toContainText("No Diamonds this week yet");
+    await expect(panel.getByRole("region", { name: "Leaderboard" })).toContainText("No captain has Diamonds this week yet");
     await panel.getByRole("button", { name: "Clans", exact: true }).click(); // the leaderboard's clan view
     await expect(panel).toContainText("No clans yet");
     await panel.getByRole("tab", { name: "Clans" }).click();

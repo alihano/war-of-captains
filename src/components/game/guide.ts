@@ -12,6 +12,9 @@ import { ATTACK_MS, HOLD_MS } from "@/game/battle/sites";
  */
 export type GuideProgress = NonNullable<GameState["guide"]>;
 
+/** The Sea Battle page sets this when the captain sets sail; the island then marks the guide's battle step done. */
+export const SAILED_KEY = "woc.guide.sailed";
+
 /** What the guide points at: a card in the build menu, a dock button, or the Battle button. */
 export type GuideTarget = { build: BuildKind | "house" } | { dock: "voyages" | "fleet" } | { battle: true } | null;
 
@@ -25,6 +28,8 @@ export interface GuideStep {
   /** What to tap. */
   how?: string;
   target: GuideTarget;
+  /** A page the step's button opens (instead of marking the step read). */
+  go?: { href: string; label: string };
   /** Done when the island shows it; steps without it are done once read. */
   done?: (s: GameState) => boolean;
 }
@@ -94,19 +99,22 @@ export const GUIDE_STEPS: GuideStep[] = [
   building("marketplace", "Traders sell Wood and Food for Gold when you run short — a daily allowance that grows with your island."),
   building("tavern", "Pirate clans meet here: found or join a clan and see where you stand on the leaderboards."),
   {
-    id: "battle",
-    label: "Sea Battle",
-    title: "Take to the sea: the Sea Battle",
-    text: `Sail one of your own ships into the Caribbean: hunt navy patrols of your own class, take on missions and the ${LORDS.length} pirate lords of the Black Tide. Sunk ships, missions and the harbours you take leave chests of Diamonds for the weekly race — up to ${CHEST.perDay} a day. Damage stays with your ship until you repair it with Diamonds and Wood.`,
-    how: "Tap Battle beside Build, choose a ship, tap a place on the chart and Set sail. Open the Handbook (Guide → Handbook) for the controls.",
-    target: { battle: true },
-  },
-  {
     id: "race",
     label: "Weekly race",
     title: "The weekly Diamond race",
     text: `Voyages and Sea Battle chests bring home Diamonds, and each week the captains with the most top the board. See where you stand at the Tavern's Leaderboard, under This week.`,
     target: null,
+  },
+  {
+    id: "battle",
+    label: "Sea Battle",
+    title: "Last task: sail into the Sea Battle",
+    text: `Sail one of your own ships into the Caribbean: hunt navy patrols of your own class, take on missions and the ${LORDS.length} pirate lords of the Black Tide. Sunk ships, missions and the harbours you take leave chests of Diamonds for the weekly race — up to ${CHEST.perDay} a day. Damage stays with your ship until you repair it with Diamonds and Wood.`,
+    how: "Follow the arrow to the Battle map beside Build, choose your ship and tap Set sail. The Handbook (Guide → Handbook) has the controls.",
+    target: { battle: true },
+    go: { href: "/battle", label: "Open the sea chart" },
+    // done once the captain has set sail in the Sea Battle: the battle page leaves word for the island (SAILED_KEY)
+    done: (s) => (s.guide?.seen ?? []).includes("battle"),
   },
   {
     id: "done",

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { currentGuideStep, GUIDE_INTRO, GUIDE_STEPS, guideStepDone, HANDBOOK, type GuideProgress } from "@/components/game/guide";
 import type { IslandGame } from "@/components/game/use-island-game";
@@ -180,7 +181,16 @@ export function GuideCard({ game, list, onList }: { game: IslandGame; list: bool
                       Skip the guide
                     </button>
                   </span>
-                  {step.done ? null : (
+                  {step.go ? (
+                    <span className="flex items-center gap-3">
+                      <button type="button" className="underline" onClick={() => save({ ...progress, seen: [...new Set([...progress.seen, step.id])] })}>
+                        Skip this step
+                      </button>
+                      <Link href={step.go.href} className="g-btn inline-flex items-center px-4 text-sm">
+                        {step.go.label}
+                      </Link>
+                    </span>
+                  ) : step.done ? null : (
                     <button type="button" className="g-btn px-4 text-sm" onClick={() => save({ ...progress, seen: [...new Set([...progress.seen, step.id])] })}>
                       Set sail
                     </button>

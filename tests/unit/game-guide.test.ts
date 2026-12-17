@@ -44,9 +44,15 @@ describe("first-time guide", () => {
       } else if (step.id === "fish") {
         t += 3_600_000;
         s = ok(collectCatch(settle(s, t), t));
-      } else if (step.id === "train") s = ok(setTrainKind(s, "deckhand", t)); else if (step.id === "battle" || step.id === "race" || step.id === "gold") {
+      } else if (step.id === "train") s = ok(setTrainKind(s, "deckhand", t)); else if (step.id === "race" || step.id === "gold") {
         expect(step.done).toBeUndefined();
         s = { ...s, guide: { ...s.guide!, seen: [...s.guide!.seen, step.id] } };
+      } else if (step.id === "battle") {
+        // the last task: done only once the captain has set sail (the island marks it then), not by reading it
+        expect(step.go?.href).toBe("/battle");
+        expect(step.done!(s)).toBe(false);
+        s = { ...s, guide: { ...s.guide!, seen: [...s.guide!.seen, "battle"] } };
+        expect(step.done!(s)).toBe(true);
       } else {
         const id = step.id as keyof typeof CLASSIC & Parameters<typeof placeBuilding>[1];
         s = ok(placeBuilding(s, id, suggestSpot(map, s.layout, id, CLASSIC[id] as { x: number; z: number }, 0, id)!, t));
@@ -58,6 +64,7 @@ describe("first-time guide", () => {
     }
     expect(order).toEqual(GUIDE_STEPS.filter((st) => st.id !== "done").map((st) => st.id));
     expect(order).not.toContain("voyage");
+    expect(order.at(-1)).toBe("battle"); // the Sea Battle is the guide's last task
     expect(s.ships.every((sh) => !sh.voyage)).toBe(true); // the ship is still home for the Sea Battle step
     expect(currentGuideStep(s)?.id).toBe("done");
     expect(currentGuideStep({ ...s, guide: { seen: ["intro", "gold", "battle", "race", "done"], off: false } })).toBeNull();

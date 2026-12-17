@@ -27,7 +27,17 @@ export function SeaBattleButton({ hint = false }: { hint?: boolean }) {
       </svg>
       <span className="g-pixel mt-0.5 text-lg leading-none text-[#f8ecd2] drop-shadow-[0_2px_2px_rgb(0_0_0/0.85)]">Battle</span>
       {/* the guide's step for the Sea Battle points here */}
-      {hint ? <span className="g-guide-ring rounded-2xl" aria-hidden /> : null}
+      {hint ? (
+        <>
+          <span className="g-guide-ring rounded-2xl" aria-hidden />
+          <span className="g-guide-arrow" aria-hidden>
+            <span className="g-guide-arrow-tag">Tap here</span>
+            <svg viewBox="0 0 28 30" className="h-8 w-8">
+              <path d="M9 2 h10 v13 h7 L14 28 L2 15 h7 Z" fill="#ffd84d" stroke="#8a5a12" strokeWidth="2" strokeLinejoin="round" />
+            </svg>
+          </span>
+        </>
+      ) : null}
     </Link>
   );
 }

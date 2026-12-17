@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { RouteId, ShipClassId, ShipUpgradeId, SoldierKind } from "@/game/config/types";
 import { pendingChestDiamonds, takeChestDiamonds } from "@/components/battle/chest-store";
 import { takeHulls } from "@/components/battle/hull-store";
+import { SAILED_KEY } from "@/components/game/guide";
 import { accrueTribute, loadHeld, pendingTribute, takeTribute } from "@/game/battle/sites";
 import {
   applyBattleHulls,
@@ -261,6 +262,21 @@ export function useIslandGame() {
       const r = run((s, at) => bankBattleChests(s, diamonds, at), undefined, { type: "bankChests", diamonds });
       if (r.ok && r.banked) takeChestDiamonds(r.banked);
     }
+    // the guide's last task: the captain has set sail in the Sea Battle
+    let sailed = false;
+    try {
+      sailed = localStorage.getItem(SAILED_KEY) === "1";
+      if (sailed) localStorage.removeItem(SAILED_KEY);
+    } catch {
+      sailed = false;
+    }
+    const guide = latest.current.guide;
+    if (sailed && guide && !guide.seen.includes("battle")) {
+      const next = { ...guide, seen: [...guide.seen, "battle"] };
+      latest.current = { ...latest.current, guide: next };
+      setState(latest.current);
+      if (modeRef.current === "server") void post({ type: "setGuide", guide: next });
+    }
     // the harbours the captain holds pay their tribute
     accrueTribute(loadHeld(), Date.now());
     const due = Math.floor(pendingTribute());
@@ -268,7 +284,7 @@ export function useIslandGame() {
       const r = run((s, at) => bankTribute(s, due, at), undefined, { type: "bankTribute", diamonds: due });
       if (r.ok && r.banked) takeTribute(r.banked);
     }
-  }, [run, mode]);
+  }, [run, mode, post]);
 
   return {
     state,

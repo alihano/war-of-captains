@@ -384,6 +384,37 @@
   .g-guide-card {
     animation: g-rise 0.25s ease-out both;
   }
+  /* the guide's arrow over what to tap (the Sea Battle's map) */
+  .g-guide-arrow {
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 4px;
+    transform: translateX(-50%);
+    filter: drop-shadow(0 0 6px rgb(255 216 77 / 0.75));
+    pointer-events: none;
+    animation: g-guide-bounce 0.9s ease-in-out infinite;
+  }
+  .g-guide-arrow-tag {
+    margin-bottom: 2px;
+    border-radius: 999px;
+    background: #ffd84d;
+    padding: 1px 8px;
+    color: #3a2412;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 2px 0 #8a5a12;
+  }
+  @keyframes g-guide-bounce {
+    50% {
+      transform: translate(-50%, -9px);
+    }
+  }
   @keyframes g-guide-pulse {
     50% {
       transform: scale(1.04);
@@ -394,6 +425,7 @@
     .g-shop,
     .g-shop-card,
     .g-guide-ring,
+    .g-guide-arrow,
     .g-guide-card {
       animation: none;
     }

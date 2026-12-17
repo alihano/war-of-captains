@@ -24,6 +24,7 @@ import { chestsTakenToday, stowChest } from "@/components/battle/chest-store";
 import { readHulls, setHull } from "@/components/battle/hull-store";
 import { shipStats } from "@/game/rules";
 import { KEY as SAVE_KEY } from "@/components/game/use-island-game";
+import { SAILED_KEY } from "@/components/game/guide";
 import { CFG, crewOf, restoreSave, readyBy, shipTier } from "@/components/game/game-state";
 import { SHIP_ART, type IslandView } from "@/game/island-view";
 import { BackdropRasterizer, MARK_COLOURS, SeaChart, starsFor, useChartReady, type ChartPick } from "@/components/game/sea-chart";
@@ -433,6 +434,12 @@ export function BattleGame() {
     const api = apiRef.current;
     if (!api) return;
     api.unlockAudio();
+    // the guide's last task is done: the island marks it when the captain is back
+    try {
+      localStorage.setItem(SAILED_KEY, "1");
+    } catch {
+      // storage off: the guide's step can still be skipped
+    }
     api.resetLook();
     inFlight.current = 0;
     voyageXp.current = 0;
