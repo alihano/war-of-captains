@@ -313,8 +313,9 @@ const SEA_VOLUME = 0.05;
 class Sfx {
   private ctx: AudioContext | null = null;
   private noise: AudioBuffer | null = null;
-  private sea: { master: GainNode; waves: GainNode; waveTone: BiquadFilterNode; wind: GainNode; windTone: BiquadFilterNode } | null = null;
+  private sea: { master: GainNode; waves: GainNode; waveTone: BiquadFilterNode; wash: GainNode; washTone: BiquadFilterNode; wind: GainNode; windTone: BiquadFilterNode } | null = null;
   private seaAt = 0;
+  private nextLap = 0;
   private nextGull = 0;
   private quiet = false;
   private onVisibility = () => {
@@ -383,9 +384,12 @@ class Sfx {
       src.start(0, Math.random() * 5);
       return { tone, g };
     };
-    const waves = layer("lowpass", 380, 0.8);
+    const waves = layer("lowpass", 500, 0.8);
+    // the hiss of water on the move: the crest of each wave as it breaks
+    const wash = layer("bandpass", 1300, 0.95);
+    wash.tone.Q.value = 0.6;
     const wind = layer("bandpass", 900, 1.1);
-    this.sea = { master, waves: waves.g, waveTone: waves.tone, wind: wind.g, windTone: wind.tone };
+    this.sea = { master, waves: waves.g, waveTone: waves.tone, wash: wash.g, washTone: wash.tone, wind: wind.g, windTone: wind.tone };
     this.nextGull = ctx.currentTime + 3 + Math.random() * 5;
   }
   /** Each frame at sea: the swell rises and falls, the wind freshens with the ship's way on, gulls cry now and then. */
@@ -399,8 +403,15 @@ class Sfx {
     const way = Math.max(0, Math.min(1, speed));
     // two slow swells against each other: never quite the same wave twice
     const swell = 0.5 + 0.3 * Math.sin(now * 0.8) + 0.2 * Math.sin(now * 0.31 + 1.7);
-    sea.waves.gain.setTargetAtTime((0.35 + 0.4 * swell) * (0.75 + 0.35 * way), now, 0.15);
-    sea.waveTone.frequency.setTargetAtTime(260 + 260 * swell + 120 * way, now, 0.2);
+    sea.waves.gain.setTargetAtTime((0.45 + 0.45 * swell) * (0.8 + 0.3 * way), now, 0.15);
+    sea.waveTone.frequency.setTargetAtTime(380 + 420 * swell + 200 * way, now, 0.2);
+    sea.wash.gain.setTargetAtTime((0.25 + 0.9 * swell * swell) * (0.7 + 0.6 * way), now, 0.12);
+    sea.washTone.frequency.setTargetAtTime(1000 + 700 * swell, now, 0.2);
+    // water slapping the hull: more often, and harder, with way on
+    if (now >= this.nextLap) {
+      this.nextLap = now + (0.35 + Math.random() * 0.9) * (1.3 - 0.6 * way);
+      if (!this.quiet) this.burst((0.045 + Math.random() * 0.045) * (0.7 + 0.6 * way) * (SEA_VOLUME / 0.05), "bandpass", 450 + Math.random() * 700, 0.25 + Math.random() * 0.35);
+    }
     const gust = Math.max(0, Math.sin(now * 0.23) * Math.sin(now * 0.57 + 0.4));
     sea.wind.gain.setTargetAtTime(0.25 + 0.45 * way + 0.3 * gust, now, 0.4);
     sea.windTone.frequency.setTargetAtTime(650 + 500 * way + 400 * gust, now, 0.5);
