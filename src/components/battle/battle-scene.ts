@@ -306,7 +306,7 @@ export interface BattleApi {
 }
 
 /** The sea's own sounds under the battle: kept low, so the guns and the captain's ears come first. */
-const SEA_VOLUME = 0.03;
+const SEA_VOLUME = 0.05;
 
 /** Little synthesised sounds: cannon, hits, splashes, blasts, a sinking hull's groan, a barrel catching — and, all the
  * while at sea, the waves, the wind in the rigging and now and then the gulls. */
@@ -413,7 +413,7 @@ class Sfx {
   private gulls() {
     const ctx = this.ctx!;
     const out = ctx.createGain();
-    out.gain.value = 0.022 + Math.random() * 0.012;
+    out.gain.value = 0.036 + Math.random() * 0.02;
     const pan = typeof ctx.createStereoPanner === "function" ? ctx.createStereoPanner() : null;
     if (pan) {
       pan.pan.value = (Math.random() * 2 - 1) * 0.8;
