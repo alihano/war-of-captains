@@ -109,9 +109,11 @@ An existing `.env` is used as it is. To start over, delete it.
 
 1. Open <http://localhost:3000> and choose **Play Game** (or go to `/play`). Sign in with a passkey (Chrome, Edge or Safari; passkeys work on
    `localhost`) or with Varial switched to Testnet.
-2. In the **Vault**, take today's test Gold. It is minted into your own Stellar account.
+2. In the **Vault** (tap the Gold figure in the top bar, or Vault on the left), take today's test Gold. It is minted into
+   your own Stellar account.
 3. Deposit Gold into the game. It moves from your account to the treasury on chain and lands in your Vault.
-4. Buy your first ship, send it on a voyage, try the Sea Battle, then withdraw some Gold back to your account.
+4. Buy your first ship and try the Sea Battle (waves, wind and gulls at sea; the sound button mutes them). Send a ship
+   on a voyage: a captain's first one is back in a minute. Then withdraw some Gold back to your account from the Vault.
 
 **Environment variables** (all in `.env.example`, none of them secret except where noted):
 
@@ -158,8 +160,8 @@ Finished and running on testnet:
 
 - Passkey and Varial sign-in through `web_auth`, checked by simulation.
 - The Gold token, the daily faucet, deposits and withdrawals (free of fees, with daily limits and an admin review queue).
-- The game: the 3D island, twelve ships, five voyage routes, the Sea Battle, clans, the weekly Diamond race and the
-  all-time leaderboard, and an admin console.
+- The game: the 3D island, twelve ships, five voyage routes, the Sea Battle (with synthesised sea sounds), clans, the
+  weekly Diamond race and the all-time leaderboard, a step-by-step guide for new captains, and an admin console.
 
 Not done, or done differently than it may look:
 
