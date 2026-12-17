@@ -20,8 +20,6 @@ export interface PublicConfig {
     friendbot: string | null;
     goldContract: string;
     treasuryAddress: string;
-    accountWasmHash: string;
-    webauthnVerifier: string;
   };
 }
 
@@ -42,8 +40,6 @@ export function getPublicConfig(): PublicConfig {
       friendbot: s.friendbot,
       goldContract: s.goldContract,
       treasuryAddress: s.treasuryAddress,
-      accountWasmHash: s.accountWasmHash,
-      webauthnVerifier: s.webauthnVerifier,
     },
   };
 }

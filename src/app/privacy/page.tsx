@@ -19,8 +19,8 @@ export default function PrivacyPage() {
       <h2>What we collect</h2>
       <ul>
         <li>
-          <strong>Your Stellar address</strong> — the public address of the account you sign in with (a passkey smart account or
-          Varial). Signing in is a one-time authorization that is checked, not submitted: it moves nothing and costs nothing.
+          <strong>Your Stellar address</strong> — the public address of the account you sign in with
+          (in Varial). Signing in is a one-time authorization that is checked, not submitted: it moves nothing and costs nothing.
         </li>
         <li>
           <strong>Your captain</strong> — your captain&apos;s name (a generated pirate name until you change it), when you joined and
@@ -57,8 +57,8 @@ export default function PrivacyPage() {
           <strong>Session cookie</strong> — keeps you signed in (up to 6 hours before you create a captain, up to 30 days after).
         </li>
         <li>
-          <strong>Account details</strong> — which account you signed in with (its address, and for a passkey the passkey&apos;s
-          ID) is kept in your browser&apos;s local storage so you can sign in again. Your passkey itself stays on your device.
+          <strong>Account details</strong> — that you signed in with Varial is kept in your browser&apos;s local storage so you can
+          sign in again. Your keys stay in Varial.
         </li>
       </ul>
       <p>We use no advertising or analytics cookies.</p>
@@ -71,11 +71,7 @@ export default function PrivacyPage() {
           <strong>the Stellar network</strong> and its public RPC and Horizon services, which your browser and our server talk to;
         </li>
         <li>
-          <strong>the passkey wallet services</strong> (a relayer that submits and pays for smart-account transactions, and an
-          indexer that finds the account for a passkey), only if you use a passkey;
-        </li>
-        <li>
-          <strong>Varial</strong>, only if you choose to sign in with it.
+          <strong>Varial</strong>, the wallet you sign in with.
         </li>
       </ul>
 

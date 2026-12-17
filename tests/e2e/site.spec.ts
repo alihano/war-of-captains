@@ -180,7 +180,7 @@ test.describe("site, security headers and accessibility", () => {
     await page.goto("/admin");
     await expect(page.getByText(/is signed in but is not on the admin allowlist/)).toBeVisible();
     await page.getByRole("button", { name: "Sign out" }).click();
-    await expect(page.getByRole("button", { name: "Passkey" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sign in with Varial" })).toBeVisible();
   });
 
   test("admin is gated: the page asks for an allowlisted account and the API refuses others", async ({ page, request }) => {

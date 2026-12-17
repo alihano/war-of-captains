@@ -28,7 +28,7 @@ function faqs(projectXUrl: string | null): Faq[] {
       q: "What do I need to play?",
       a: [
         {
-          text: "Just a device with a passkey — your fingerprint, face or screen lock. Creating a captain makes a Stellar smart account for you, and its fees are covered. If you already use Varial (formerly Freighter), you can sign in with it instead.",
+          text: "A browser with the Varial wallet (formerly Freighter) and a Stellar account in it. On testnet the game gives the account a little XLM for fees, and the Vault sends you test Gold once a day. Signing in is free: nothing is sent.",
           link: { href: "/play", label: "Play the game" },
         },
       ],

@@ -11,8 +11,8 @@ import { buildCall, stellarRpc } from "@/lib/stellar/network";
  * Sign-in with a Stellar account.
  *
  * The server hands out a one-time challenge: an authorization request for the call
- * `web_auth.sign_in(account, domain, nonce)`. The player's account signs it — a classic account with its key (Varial),
- * a smart account with its passkey. The server checks that the signed request is exactly that call for this site and
+ * `web_auth.sign_in(account, domain, nonce)`. The player's account signs it with its key in Varial (any Stellar account
+ * that can authorize the call would do, a smart account too). The server checks that the signed request is exactly that call for this site and
  * this challenge, consumes the challenge (so it can never be replayed), and then lets the network judge the signature by
  * simulating the call with it. Nothing is ever submitted and nothing costs a fee.
  */
@@ -124,7 +124,7 @@ export async function verifySignIn(sessionId: string, signedEntry: string, now =
   const consumed = await db.authNonce.updateMany({ where: { id: row.id, usedAt: null }, data: { usedAt: now } });
   if (consumed.count !== 1) fail(401, "signin_nonce_used", MSG.used);
 
-  // The network checks the signature: a classic account's key, or the smart account's own __check_auth (its passkey).
+  // The network checks the signature: a classic account's key, or a smart account's own __check_auth.
   let sim: rpc.Api.SimulateTransactionResponse;
   try {
     const tx = await buildCall(

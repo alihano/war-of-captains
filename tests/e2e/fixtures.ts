@@ -8,7 +8,7 @@ import { E2E_DB_NAME, E2E_DB_PORT, E2E_PORT } from "./accounts";
 
 /**
  * Signs a browser in as a Stellar account, the way a successful sign-in leaves it: a session row holding the proven
- * account, and its cookie. Passkeys and Varial can't run in an automated browser; the sign-in handshake is covered
+ * account, and its cookie. Varial can't run in an automated browser; the sign-in handshake is covered
  * by tests/integration/auth-stellar.test.ts.
  */
 export async function signIn(page: Page, address = Keypair.random().publicKey()) {

@@ -72,11 +72,8 @@ function AdminGate() {
         </>
       ) : (
         <div className="mt-5 flex flex-wrap gap-2">
-          <button type="button" className="btn btn-gold" disabled={busy} onClick={() => void run(() => stellar.usePasskey())}>
-            {busy ? <SpinnerIcon className="size-4" /> : null} Passkey
-          </button>
-          <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => void run(() => stellar.useFreighter())}>
-            Varial
+          <button type="button" className="btn btn-gold" disabled={busy} onClick={() => void run(() => stellar.useFreighter())}>
+            {busy ? <SpinnerIcon className="size-4" /> : null} Sign in with Varial
           </button>
         </div>
       )}

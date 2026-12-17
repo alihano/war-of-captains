@@ -37,10 +37,6 @@ const rawSchema = z.object({
   STELLAR_WEB_AUTH_CONTRACT: contractId,
   STELLAR_TREASURY_ADDRESS: accountId,
   STELLAR_TREASURY_SECRET: optionalString,
-  /** Passkey smart accounts: the account WASM, WebAuthn verifier and fee-sponsoring relayer (testnet defaults). */
-  STELLAR_ACCOUNT_WASM_HASH: z.string().regex(/^[0-9a-f]{64}$/).default("c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1"),
-  STELLAR_WEBAUTHN_VERIFIER: contractId.default("CC7EKIHQP3TN4CARQDND6CEOY2UXLWWC2X5GHTD5NLAT7BG5GPZIOM3F"),
-  STELLAR_RELAYER_URL: z.url().default("https://smart-account-relayer-proxy.sdf-ecosystem.workers.dev"),
 
   ADMIN_WALLET_ADDRESSES: optionalString,
   SIGNUPS_PAUSED: flag,
@@ -64,9 +60,6 @@ export interface StellarConfig {
   treasuryAddress: string;
   /** Server-only. Never sent to the browser. */
   treasurySecret?: string;
-  accountWasmHash: string;
-  webauthnVerifier: string;
-  relayerUrl: string;
 }
 
 export interface AppConfig {
@@ -169,9 +162,6 @@ export function buildConfig(source: Record<string, string | undefined>): AppConf
       webAuthContract: e.STELLAR_WEB_AUTH_CONTRACT,
       treasuryAddress: e.STELLAR_TREASURY_ADDRESS,
       treasurySecret: e.STELLAR_TREASURY_SECRET,
-      accountWasmHash: e.STELLAR_ACCOUNT_WASM_HASH,
-      webauthnVerifier: e.STELLAR_WEBAUTHN_VERIFIER,
-      relayerUrl: e.STELLAR_RELAYER_URL,
     },
     adminWallets: parseAdminWallets(e.ADMIN_WALLET_ADDRESSES),
     signupsPaused: e.SIGNUPS_PAUSED,

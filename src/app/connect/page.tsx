@@ -9,7 +9,7 @@ import { getPublicConfig } from "@/lib/public-config";
 
 export const metadata: Metadata = {
   title: "Sign in — War of Captains",
-  description: "Sign in with a passkey or Varial to play War of Captains on Stellar.",
+  description: "Sign in with Varial to play War of Captains on Stellar.",
   robots: { index: false },
 };
 

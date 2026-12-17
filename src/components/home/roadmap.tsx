@@ -20,9 +20,9 @@ export const ROADMAP: RoadmapPhase[] = [
   {
     title: "The game on Stellar Testnet",
     status: "live",
-    body: "The full game in your browser, with passkey sign-in and the Gold token on Stellar Testnet.",
+    body: "The full game in your browser, with wallet sign-in and the Gold token on Stellar Testnet.",
     items: [
-      "Passkey smart accounts, or Varial",
+      "Sign-in with Varial, checked on chain",
       "Gold deposits and withdrawals",
       "Twelve ships, five voyage routes and the Sea Battle",
       "Pirate clans and the weekly Diamond race",

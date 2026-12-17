@@ -11,9 +11,8 @@ import { stellarErrorMessage } from "@/lib/client/stellar";
 import { shortAddress } from "@/lib/shared/format";
 
 /**
- * Sign in to play: with a passkey (made on this device in a moment — no extension, no seed phrase, no fees) or with
- * Varial. Signing is free: nothing is submitted. The captain's island is kept on their account, then straight to
- * the game.
+ * Sign in to play with Varial (formerly Freighter). Signing is free: nothing is submitted. The captain's island is kept
+ * on their account, then straight to the game.
  */
 export function ConnectCard() {
   const { session, setSession, config } = useSession();
@@ -70,20 +69,16 @@ export function ConnectCard() {
           </button>
         ) : (
           <>
-            <button type="button" className="btn btn-gold w-full" disabled={!!busy} onClick={() => void run("Creating your passkey account…", () => stellar.createPasskey("Captain"))}>
-              {busy === "Creating your passkey account…" ? <SpinnerIcon className="size-4" /> : null}
-              New captain — create a passkey
-            </button>
-            <button type="button" className="btn btn-ghost w-full" disabled={!!busy} onClick={() => void run("Check your passkey…", () => stellar.usePasskey())}>
-              {busy === "Check your passkey…" ? <SpinnerIcon className="size-4" /> : null}
-              I have a passkey
-            </button>
-            <button type="button" className="btn btn-ghost w-full" disabled={!!busy} onClick={() => void run("Check Varial…", () => stellar.useFreighter())}>
+            <button type="button" className="btn btn-gold w-full" disabled={!!busy} onClick={() => void run("Check Varial…", () => stellar.useFreighter())}>
               {busy === "Check Varial…" ? <SpinnerIcon className="size-4" /> : null}
               Sign in with Varial
             </button>
             <p className="pt-1 text-xs text-mist">
-              A passkey uses your device&apos;s fingerprint, face or PIN and creates a Stellar smart account for you{testnet ? ", funded on testnet" : ""}.
+              No wallet yet?{" "}
+              <a href="https://www.freighter.app/" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-cream">
+                Install Varial
+              </a>{" "}
+              (formerly Freighter){testnet ? ", create an account and switch it to Testnet" : ""}.
             </p>
           </>
         )}

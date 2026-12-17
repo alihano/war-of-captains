@@ -3,14 +3,14 @@
 [![CI](https://github.com/alihano/war-of-captains/actions/workflows/ci.yml/badge.svg)](https://github.com/alihano/war-of-captains/actions/workflows/ci.yml)
 
 A pirate idle tycoon on Stellar. Build your island, send your fleet on voyages, fight in the Sea Battle and race for
-Diamonds each week, in the browser. Players sign in with a passkey (a Stellar smart account, no seed phrase, no
-extension, no fee) or with Varial (formerly Freighter), and the game's currency, Gold, is a token on Stellar.
+Diamonds each week, in the browser. Players sign in with their Stellar account in Varial (formerly Freighter), free
+and without sending anything, and the game's currency, Gold, is a token on Stellar.
 
 **Status: live on Stellar Testnet.** Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail)
 (December 14–29, 2026). All of the code in this repository was written during the hackathon's submission period.
 
-**Live demo: <https://war-of-captains.vercel.app>** (Stellar Testnet). Sign in with a passkey, or with Varial switched to
-Testnet, take today's test Gold in the Vault and play. It runs this repository on Vercel with a Neon PostgreSQL
+**Live demo: <https://war-of-captains.vercel.app>** (Stellar Testnet). Sign in with Varial switched to Testnet, take
+today's test Gold in the Vault and play. It runs this repository on Vercel with a Neon PostgreSQL
 database and the project's own testnet contracts below.
 
 ## Quick start (run it yourself)
@@ -24,20 +24,18 @@ migrations and starts the game. No Docker, Rust, Stellar CLI or keys from us are
 
 ## Who it is for
 
-- **Casual and idle-game players** who would never install a wallet extension or write down a seed phrase. A passkey
-  (fingerprint, face or screen lock) creates a Stellar smart account for them, its fees are sponsored, and signing in
-  costs nothing. They get a real on-chain balance without having to learn crypto first.
 - **Stellar users** who already hold an account in Varial and want a game where the currency is a normal SEP-41 token
-  they can deposit, withdraw and hold in their own wallet.
-- **Game builders on Stellar**, as a working reference: passkey sign-in checked by simulation (no transaction, no fee),
+  they can deposit, withdraw and hold in their own wallet. Signing in costs nothing and sends nothing.
+- **Idle-game players new to Stellar**: on testnet the game funds a new account's fees and the Vault hands out test
+  Gold once a day, so a first wallet is all it takes to try a real on-chain balance.
+- **Game builders on Stellar**, as a working reference: wallet sign-in checked by simulation (no transaction, no fee),
   a custodial in-game balance that settles to a token on chain, and a treasury that pays withdrawals.
 
 ## How it uses Stellar
 
 | Piece | What happens on Stellar |
 | --- | --- |
-| **Sign-in** (`contracts/web-auth`) | The server issues a one-time nonce. The player's account authorizes `web_auth.sign_in(account, domain, nonce)`, a passkey smart account through its `__check_auth`, a classic account with its key. The server **simulates** the call with that authorization ("enforce" mode) and accepts the sign-in only if the network says it is valid. Nothing is submitted, so signing in is free. Nonces are single-use and bound to the browser session and the site's domain. |
-| **Passkey accounts** | Created with [Smart Account Kit](https://github.com/stellar/smart-account-kit) (OpenZeppelin smart accounts, WebAuthn verifier). The player never pays a fee: the browser sends the account's calls to the game's server (`/api/stellar/relay`, which passes on nothing else), which forwards a new account's deploy to SDF's public testnet relayer and pays the fee for Gold sent to the treasury itself, from a fee-payer account (the public relayer sponsors only the tokens on its own list). |
+| **Sign-in** (`contracts/web-auth`) | The server issues a one-time nonce. The player's account authorizes `web_auth.sign_in(account, domain, nonce)` with its key in Varial (a smart account could through its `__check_auth`). The server **simulates** the call with that authorization ("enforce" mode) and accepts the sign-in only if the network says it is valid. Nothing is submitted, so signing in is free. Nonces are single-use and bound to the browser session and the site's domain. |
 | **Gold** (`contracts/gold`) | A SEP-41 fungible token built on OpenZeppelin Contracts for Stellar v0.8 (`stellar-tokens`, `stellar-access`), with 0 decimals: 1 token is 1 Gold. The owner sets a single minter, the treasury. Holders can burn their own Gold. |
 | **Faucet** (testnet) | Once a day the treasury mints test Gold into the captain's own Stellar account. |
 | **Deposits** | The captain transfers Gold to the treasury from their own account. The server reads the transaction's `transfer` events from Soroban RPC and credits the in-game Vault once per transaction. |
@@ -107,8 +105,8 @@ An existing `.env` is used as it is. To start over, delete it.
 
 **Playing it:**
 
-1. Open <http://localhost:3000> and choose **Play Game** (or go to `/play`). Sign in with a passkey (Chrome, Edge or Safari; passkeys work on
-   `localhost`) or with Varial switched to Testnet.
+1. Open <http://localhost:3000> and choose **Play Game** (or go to `/play`). Sign in with Varial (formerly Freighter) switched
+   to Testnet. A new account gets testnet XLM for fees from Friendbot when it first sends Gold.
 2. In the **Vault** (tap the Gold figure in the top bar, or Vault on the left), take today's test Gold. It is minted into
    your own Stellar account.
 3. Deposit Gold into the game. It moves from your account to the treasury on chain and lands in your Vault.
@@ -158,20 +156,19 @@ database.
 
 Finished and running on testnet:
 
-- Passkey and Varial sign-in through `web_auth`, checked by simulation.
+- Varial sign-in through `web_auth`, checked by simulation.
 - The Gold token, the daily faucet, deposits and withdrawals (free of fees, with daily limits and an admin review queue).
 - The game: the 3D island, twelve ships, five voyage routes, the Sea Battle (with synthesised sea sounds), clans, the
   weekly Diamond race and the all-time leaderboard, a step-by-step guide for new captains, and an admin console.
 
 Not done, or done differently than it may look:
 
-- **Testnet only.** Nothing is on mainnet. The contracts have not had a security review, and the smart-account client
-  kits have not completed a public audit either.
+- **Testnet only.** Nothing is on mainnet. The contracts have not had a security review.
 - **The game state is off chain.** Islands, ships, voyages, battles and Diamonds live in PostgreSQL on the server. Only
   Gold touches the chain, and the Vault balance inside the game is a server-side ledger backed by the treasury's tokens.
 - **On-chain trading between captains** (a Soroban marketplace) is on the roadmap, not built.
-- **Passkey sign-up depends on public testnet services** (SDF's testnet relayer and the OpenZeppelin smart-account and WebAuthn verifier deployments).
-  If they are down, sign in with Varial.
+- **Sign-in needs Varial.** Passkey smart accounts were built and then taken out on 2026-12-17: the public testnet
+  indexer they rely on kept refusing sign-ins, so the game signs in with Varial only.
 - **Soroban SDK 28, not 30.** The latest OpenZeppelin Contracts for Stellar (`stellar-tokens` 0.8.0) requires
   `soroban-sdk ^28`. Contracts built with SDK 28 run on Protocol 30 testnet unchanged.
 - The Sea Battle and the 3D island need WebGL.
@@ -194,7 +191,7 @@ Not done, or done differently than it may look:
 ```sh
 npm run lint
 npm run typecheck
-npm test                      # 173 unit + integration tests (embedded PostgreSQL)
+npm test                      # 170 unit + integration tests (embedded PostgreSQL)
 npm run test:e2e              # production build + Playwright (33 tests, about 8 minutes)
 cargo test                    # Soroban contract tests
 ```

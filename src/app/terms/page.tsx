@@ -21,8 +21,8 @@ export default function TermsPage() {
 
       <h2>2. Accounts</h2>
       <ul>
-        <li>You sign in with a Stellar account you control: a passkey smart account or Varial.</li>
-        <li>You are responsible for your device, your passkey and your account keys. War of Captains cannot recover them.</li>
+        <li>You sign in with a Stellar account you control, in Varial.</li>
+        <li>You are responsible for your device and your account keys. War of Captains cannot recover them.</li>
         <li>One captain per Stellar account.</li>
       </ul>
 
@@ -41,7 +41,7 @@ export default function TermsPage() {
 
       <h2>5. Third-party services</h2>
       <p>
-        The Stellar network, passkey wallet services and Varial are provided by third parties under their own terms.
+        The Stellar network and Varial are provided by third parties under their own terms.
       </p>
 
       <h2>6. Availability</h2>

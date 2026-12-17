@@ -4,20 +4,12 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { useSession } from "@/components/auth/session-context";
 import type { SessionView } from "@/lib/auth/view";
 import { api } from "@/lib/client/api";
-import {
-  connectFreighter,
-  connectPasskeyAccount,
-  createPasskeyAccount,
-  restoreAccount,
-  type StellarAccount,
-} from "@/lib/client/stellar";
+import { connectFreighter, restoreAccount, type StellarAccount } from "@/lib/client/stellar";
 
 interface StellarAccountValue {
   /** The account connected in this browser (it signs); null until connected or restored. */
   account: StellarAccount | null;
   restoring: boolean;
-  createPasskey(name: string): Promise<SessionView>;
-  usePasskey(): Promise<SessionView>;
   useFreighter(): Promise<SessionView>;
   disconnect(): Promise<void>;
 }
@@ -37,7 +29,7 @@ interface Challenge {
 
 /**
  * Connects a Stellar account and signs in with it: the server hands out a one-time sign-in request, the account signs
- * it (passkey or Varial, free: nothing is submitted), and the server checks it on the network.
+ * it in Varial (free: nothing is submitted), and the server checks it on the network.
  */
 export function StellarAccountProvider({ children }: { children: React.ReactNode }) {
   const { config, setSession, session } = useSession();
@@ -73,8 +65,6 @@ export function StellarAccountProvider({ children }: { children: React.ReactNode
     () => ({
       account,
       restoring,
-      createPasskey: async (name) => signIn(await createPasskeyAccount(net, name)),
-      usePasskey: async () => signIn(await connectPasskeyAccount(net)),
       useFreighter: async () => signIn(await connectFreighter(net)),
       disconnect: async () => {
         await account?.disconnect();
