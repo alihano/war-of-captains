@@ -12,14 +12,14 @@ export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
   title: "War of Captains — Build Your Island. Explore the Seas. Hunt for Treasure.",
   description:
-    "A pirate idle tycoon on Stellar. Build your island, send your fleet out and play in your browser — sign in with Varial.",
+    "A pirate idle tycoon on Stellar. Build your island, send your fleet out and play in your browser — sign in with a passkey.",
   applicationName: "War of Captains",
   openGraph: {
     type: "website",
     siteName: "War of Captains",
     url: "/",
     title: "War of Captains — Play Now",
-    description: "A pirate idle tycoon on Stellar. Sign in with Varial and play in your browser.",
+    description: "A pirate idle tycoon on Stellar. Sign in with a passkey and play in your browser.",
   },
   twitter: {
     card: "summary_large_image",

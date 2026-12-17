@@ -1,11 +1,14 @@
-// The player's Stellar account in the browser: Varial (formerly Freighter). It signs the sign-in request and sends Gold;
-// everything else happens on the server.
+// The player's Stellar account in the browser: a smart account signed for by a passkey, or Varial (formerly Freighter).
+// It signs the sign-in request and sends Gold; everything else happens on the server.
 import * as freighter from "@stellar/freighter-api";
 import { Address, authorizeEntry, contract, nativeToScVal, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
+import { api, ClientApiError } from "@/lib/client/api";
+import { choosePasskey, createPasskey, PasskeyError, rememberedPasskey, rememberPasskey, signWithPasskey, type RememberedPasskey } from "@/lib/client/passkey";
 import type { PublicConfig } from "@/lib/public-config";
+import { authDigest, fromBase64Url, withPasskeySignature } from "@/lib/shared/passkey";
 
 export type StellarNet = PublicConfig["stellar"];
-export type AccountKind = "freighter";
+export type AccountKind = "passkey" | "freighter";
 
 export interface StellarAccount {
   kind: AccountKind;
@@ -20,6 +23,84 @@ export interface StellarAccount {
 const LAST_KIND = "war-of-captains:account";
 
 export class StellarError extends Error {}
+
+// ---------------------------------------------------------------- passkey
+
+/** What the captain is waiting for, shown while a passkey account connects. */
+export type PasskeyStep = "create" | "open" | "choose" | "sign";
+type OnStep = (step: PasskeyStep) => void;
+type ReadyPasskey = Required<RememberedPasskey>;
+
+/** About 5 minutes of ledgers: how long a passkey's signature for a transfer stays valid. */
+const SIGNATURE_LEDGERS = 60;
+
+/** Has the server make the account of a passkey (or give it back, if it is there already). */
+async function openPasskeyAccount(p: RememberedPasskey): Promise<ReadyPasskey> {
+  const { address } = await api<{ address: string }>("/api/auth/passkey/register", { json: { credentialId: p.credentialId, publicKey: p.publicKey } });
+  const ready = { ...p, address };
+  rememberPasskey(ready);
+  return ready;
+}
+
+/** A new captain: makes a passkey on this device and a smart account for it. */
+export async function createPasskeyAccount(net: StellarNet, onStep: OnStep): Promise<StellarAccount> {
+  // a passkey made a moment ago whose account didn't open yet is finished, not left behind for a second one
+  let passkey = rememberedPasskey();
+  if (!passkey || passkey.address) {
+    onStep("create");
+    passkey = await createPasskey();
+    rememberPasskey(passkey);
+  }
+  onStep("open");
+  return passkeyAccount(net, await openPasskeyAccount(passkey), onStep);
+}
+
+/** Signs in with the passkey used last here, or with `another` one the captain chooses from their device. */
+export async function connectPasskeyAccount(net: StellarNet, another: boolean, onStep: OnStep): Promise<StellarAccount> {
+  let passkey = rememberedPasskey();
+  if (another || !passkey) {
+    onStep("choose");
+    const credentialId = await choosePasskey();
+    if (passkey?.credentialId !== credentialId) {
+      onStep("open");
+      const found = await api<{ address: string; publicKey: string }>("/api/auth/passkey/lookup", { json: { credentialId } });
+      passkey = { credentialId, publicKey: found.publicKey, address: found.address };
+      rememberPasskey(passkey);
+    }
+  }
+  if (!passkey.address) onStep("open");
+  const ready = passkey.address ? { ...passkey, address: passkey.address } : await openPasskeyAccount(passkey);
+  return passkeyAccount(net, ready, onStep);
+}
+
+function passkeyAccount(net: StellarNet, passkey: ReadyPasskey, onStep: OnStep = () => undefined): StellarAccount {
+  const { address } = passkey;
+  localStorage.setItem(LAST_KIND, "passkey");
+  async function sign(entry: xdr.SorobanAuthorizationEntry, validUntilLedger: number): Promise<string> {
+    const digest = authDigest(entry, validUntilLedger, net.networkPassphrase, address);
+    onStep("sign");
+    const assertion = await signWithPasskey(passkey.credentialId, digest);
+    const signer = { publicKey: fromBase64Url(passkey.publicKey), credentialId: fromBase64Url(passkey.credentialId) };
+    return withPasskeySignature(entry, validUntilLedger, signer, assertion).toXdr("base64");
+  }
+  return {
+    kind: "passkey",
+    address,
+    signAuthEntry: (entry, validUntilLedger) => sign(xdr.SorobanAuthorizationEntry.fromXdr(entry, "base64"), validUntilLedger),
+    async sendGold(to, amount) {
+      // the network says what the account must authorize; the game's server sends the signed call and pays its fee
+      const tx = await goldCall(net, "transfer", [new Address(address).toScVal(), new Address(to).toScVal(), nativeToScVal(amount, { type: "i128" })]);
+      const [entry] = tx.simulationData.result.auth;
+      if (!entry || !tx.simulation) throw new StellarError("The network didn't accept the transaction.");
+      const authEntry = await sign(entry, tx.simulation.latestLedger + SIGNATURE_LEDGERS);
+      const sent = await api<{ txHash: string }>("/api/game/deposit/passkey", { json: { amount: amount.toString(), authEntry } });
+      return sent.txHash;
+    },
+    async disconnect() {
+      localStorage.removeItem(LAST_KIND);
+    },
+  };
+}
 
 // ---------------------------------------------------------------- freighter
 
@@ -116,6 +197,10 @@ export async function restoreAccount(net: StellarNet): Promise<StellarAccount | 
       const a = await freighter.getAddress();
       if (a.address) return freighterAccount(net, a.address);
     }
+    if (kind === "passkey") {
+      const passkey = rememberedPasskey();
+      if (passkey?.address) return passkeyAccount(net, { ...passkey, address: passkey.address });
+    }
   } catch (err) {
     console.warn("Could not restore the last account", err);
   }
@@ -125,6 +210,7 @@ export async function restoreAccount(net: StellarNet): Promise<StellarAccount | 
 /** Plain words for whatever a wallet threw. */
 export function stellarErrorMessage(err: unknown): string {
   const msg = err instanceof Error ? err.message : String(err ?? "");
+  if (err instanceof PasskeyError || err instanceof ClientApiError) return msg;
   if (/NotAllowedError|cancel|denied|reject/i.test(msg)) return "Cancelled: nothing was signed.";
   if (err instanceof StellarError) return msg;
   return msg ? `Something went wrong: ${msg.slice(0, 160)}` : "Something went wrong. Please try again.";

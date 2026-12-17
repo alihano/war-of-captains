@@ -76,6 +76,8 @@ export interface AppConfig {
   databaseUrl: string;
   databasePoolMax: number;
   stellar: StellarConfig;
+  /** Passkey accounts: the game deploys them and pays their fees, so it needs its treasury key (testnet only). */
+  passkeys: boolean;
   adminWallets: Set<string>;
   signupsPaused: boolean;
   projectXUrl?: string;
@@ -163,6 +165,7 @@ export function buildConfig(source: Record<string, string | undefined>): AppConf
       treasuryAddress: e.STELLAR_TREASURY_ADDRESS,
       treasurySecret: e.STELLAR_TREASURY_SECRET,
     },
+    passkeys: e.STELLAR_NETWORK === "testnet" && Boolean(e.STELLAR_TREASURY_SECRET),
     adminWallets: parseAdminWallets(e.ADMIN_WALLET_ADDRESSES),
     signupsPaused: e.SIGNUPS_PAUSED,
     projectXUrl: e.PROJECT_X_URL,

@@ -37,7 +37,7 @@ test.describe("mobile layout", () => {
       await page.goto("/");
       await page.evaluate(() => document.fonts.ready);
       for (const line of await page.locator("#hero-title span").all()) expect(await line.evaluate(rows), `h1 at ${width}`).toBeCloseTo(1, 0);
-      // the sentence, then "Sign in with Varial." on its own line
+      // the sentence, then "Sign in with a passkey." on its own line
       expect(await page.getByText("A pirate idle tycoon on Stellar.").evaluate(rows), `tagline at ${width}`).toBeCloseTo(2, 0);
       expect(await page.locator("#home").getByText("Now on Stellar Testnet").evaluate(rows), `badge at ${width}`).toBeLessThan(2);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);

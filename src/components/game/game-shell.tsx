@@ -618,7 +618,7 @@ function FirstShipModal({ game, onChoose }: { game: IslandGame; onChoose: (cls: 
         {/* not signed in: this dialog covers the top bar, so it carries the Connect button too */}
         {game.mode === "local" ? (
           <div className="mt-3 flex flex-col items-center gap-1 rounded border border-[#b89a5c] bg-[#f0c96b]/30 p-3 text-center">
-            <p className="text-sm font-semibold">Sign in with Varial to get Gold and buy your ship.</p>
+            <p className="text-sm font-semibold">Sign in to get Gold and buy your ship.</p>
             <a href={SIGN_IN} className="g-pixel inline-flex h-10 items-center rounded bg-[#2a1606] px-5 text-base font-bold text-[#f0c96b] hover:bg-[#3a2210]">
               Sign in
             </a>

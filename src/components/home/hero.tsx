@@ -65,7 +65,7 @@ export function Hero() {
           </h1>
 
           <p className="mx-auto mt-5 max-w-xl text-[min(4.9vw,1.125rem)]/7 text-mist sm:text-xl">
-            A pirate idle tycoon on Stellar. <span className="whitespace-nowrap font-semibold text-cream">Sign in with Varial.</span>
+            A pirate idle tycoon on Stellar. <span className="whitespace-nowrap font-semibold text-cream">Sign in with a passkey.</span>
           </p>
 
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -75,7 +75,7 @@ export function Hero() {
           </div>
 
           <ul className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-mist" aria-label="About the game">
-            {["Plays in your browser", "Sign in with Varial", "No fee to sign in"].map((t) => (
+            {["Plays in your browser", "Passkey or Varial", "No fee to sign in"].map((t) => (
               <li key={t} className="flex items-center gap-1.5">
                 <CheckIcon className="size-4 text-kelp" />
                 {t}
@@ -165,7 +165,8 @@ export function Hero() {
 
                 <Chapter id="stellar" index={3} side="right" kicker="Gold on Stellar" title="Your Gold, your account" badge="Testnet">
                   <p>
-                    Sign in with your Stellar account in <strong className="text-cream">Varial</strong>: free, and nothing is sent.
+                    Sign in with a <strong className="text-cream">passkey</strong> — your fingerprint, face or PIN — and a Stellar smart account is opened for
+                    you, fees paid. Or use <strong className="text-cream">Varial</strong>.
                   </p>
                   <p className="mt-3">
                     Gold is a token on Stellar: bring it into your Vault to build and buy ships, and take it back out to your own account.

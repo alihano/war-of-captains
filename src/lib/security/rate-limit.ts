@@ -72,6 +72,9 @@ export const RATE_RULES = {
   nonceIp: { limit: 20, windowMs: 60_000 },
   nonceSession: { limit: 30, windowMs: 60 * 60_000 },
   signInVerifyIp: { limit: 20, windowMs: 60_000 },
+  passkeyLookupIp: { limit: 20, windowMs: 60_000 },
+  /** New passkey accounts: the game deploys each one and pays for it. */
+  passkeyRegisterIp: { limit: 6, windowMs: 10 * 60_000 },
   /** Joining the game: a captain is created once per account. */
   joinIp: { limit: 10, windowMs: 60_000 },
   publicReadIp: { limit: 120, windowMs: 60_000 },
@@ -84,6 +87,8 @@ export const RATE_RULES = {
   gameActionIp: { limit: 300, windowMs: 60_000 },
   /** Gold deposits: a check of a transaction, retried while it confirms. */
   gameDepositUser: { limit: 30, windowMs: 60_000 },
+  /** A passkey deposit: the game pays its fee. */
+  passkeyDepositUser: { limit: 10, windowMs: 60_000 },
   clanMutateUser: { limit: 20, windowMs: 60_000 },
   adminIp: { limit: 120, windowMs: 60_000 },
 } satisfies Record<string, RateRule>;

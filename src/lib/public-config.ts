@@ -12,6 +12,8 @@ export interface PublicConfig {
   projectXUrl: string | null;
   leaderboardSize: number;
   isProduction: boolean;
+  /** Whether captains can sign in with a passkey. */
+  passkeys: boolean;
   stellar: {
     network: "testnet" | "mainnet";
     rpcUrl: string;
@@ -32,6 +34,7 @@ export function getPublicConfig(): PublicConfig {
     projectXUrl: c.projectXUrl ?? null,
     leaderboardSize: c.leaderboardSize,
     isProduction: c.isProduction,
+    passkeys: c.passkeys,
     stellar: {
       network: s.network,
       rpcUrl: s.rpcUrl,

@@ -99,7 +99,7 @@ export function VaultGold({ game }: { game: IslandGame }) {
     setError(null);
     setDone(null);
     try {
-      setBusy("Confirm in Varial…");
+      setBusy(account.kind === "passkey" ? "Confirm with your passkey…" : "Confirm in Varial…");
       const hash = await account.sendGold(net.treasuryAddress, n);
       await credit(hash);
     } catch (err) {

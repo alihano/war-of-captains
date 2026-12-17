@@ -21,8 +21,8 @@ export default function TermsPage() {
 
       <h2>2. Accounts</h2>
       <ul>
-        <li>You sign in with a Stellar account you control, in Varial.</li>
-        <li>You are responsible for your device and your account keys. War of Captains cannot recover them.</li>
+        <li>You sign in with a Stellar account you control: a passkey smart account, or your own account in Varial.</li>
+        <li>You are responsible for your device, your passkey and your account keys. War of Captains cannot recover them.</li>
         <li>One captain per Stellar account.</li>
       </ul>
 

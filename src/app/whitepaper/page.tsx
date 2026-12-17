@@ -14,7 +14,7 @@ import { GAME_CONFIG_V1 } from "@/game/config/v1";
 export const metadata: Metadata = {
   title: "Whitepaper — War of Captains",
   description:
-    "How War of Captains works: the pirate island tycoon on Stellar, its twelve ships, voyages and sea battles, the Gold token, wallet sign-in and the weekly Diamond race.",
+    "How War of Captains works: the pirate island tycoon on Stellar, its twelve ships, voyages and sea battles, the Gold token, passkey sign-in and the weekly Diamond race.",
 };
 
 const SECTIONS = [
@@ -33,7 +33,7 @@ const STATUS = [
   { label: "The game", value: "Live", live: true },
   { label: "Network", value: "Stellar Testnet", live: true },
   { label: "Gold token", value: "Testnet", live: true },
-  { label: "Sign-in", value: "Varial", live: true },
+  { label: "Sign-in", value: "Passkey or Varial", live: true },
 ];
 
 const BUILDINGS = [
@@ -150,8 +150,9 @@ export default async function WhitepaperPage() {
                 helm yourself in <strong>sea battles</strong> against the king&apos;s navy.
               </p>
               <p>
-                War of Captains runs on <strong>Stellar</strong>. You sign in with your Stellar account in <strong>Varial</strong>
-                (formerly Freighter): signing in is free and moves nothing. The game&apos;s currency, <strong>Gold</strong>,
+                War of Captains runs on <strong>Stellar</strong>. You sign in with a <strong>passkey</strong> — a Stellar
+                smart account made for you, with no wallet and no fees — or with your own account in Varial. Signing in is free and moves
+                nothing. The game&apos;s currency, <strong>Gold</strong>,
                 is a Stellar token: bring it into your Vault to play, and take it back out to your own account.
               </p>
               <dl className="grid gap-3 sm:grid-cols-2">
@@ -369,7 +370,9 @@ export default async function WhitepaperPage() {
                 </li>
               </ul>
               <p>
-                With <strong>Varial</strong>, you sign with your own Stellar account; its keys never leave the wallet.
+                With a <strong>passkey</strong>, your account is a Stellar smart account whose only signer is your passkey: your
+                fingerprint, face or PIN. The game opens it for you and pays its network fees. With <strong>Varial</strong>, you
+                sign with your own Stellar account; its keys never leave the wallet.
               </p>
             </Section>
 

@@ -5,21 +5,24 @@ import { getDb } from "@/lib/db/prisma";
 import { getConfig } from "@/lib/env";
 import { ApiError } from "@/lib/http";
 import { sha256Hex } from "@/lib/security/crypto";
+import { runAfterResponse } from "@/lib/background";
 import { buildCall, stellarRpc } from "@/lib/stellar/network";
+import { keepAccountAlive } from "@/lib/stellar/passkey-accounts";
 
 /**
  * Sign-in with a Stellar account.
  *
  * The server hands out a one-time challenge: an authorization request for the call
- * `web_auth.sign_in(account, domain, nonce)`. The player's account signs it with its key in Varial (any Stellar account
- * that can authorize the call would do, a smart account too). The server checks that the signed request is exactly that call for this site and
- * this challenge, consumes the challenge (so it can never be replayed), and then lets the network judge the signature by
+ * `web_auth.sign_in(account, domain, nonce)`. The player's account signs it: a classic account with its key in Varial, a
+ * smart account with its passkey. The server checks that the signed request is exactly that call for this site and this
+ * challenge, consumes the challenge (so it can never be replayed), and then lets the network judge the signature by
  * simulating the call with it. Nothing is ever submitted and nothing costs a fee.
  */
 
 export const CHALLENGE_TTL_MS = 5 * 60 * 1000;
 /** About 5 minutes of ledgers: how long the signature itself stays valid. */
 const SIGNATURE_LEDGERS = 60;
+const RETRY_MS = 1500;
 
 export function isStellarAccount(address: string): boolean {
   return StrKey.isValidEd25519PublicKey(address) || StrKey.isValidContract(address);
@@ -36,6 +39,7 @@ const MSG = {
   used: "This signature was already used. Please sign again.",
   mismatch: "This sign-in request was made for a different site or account. Make sure you are on the official War of Captains site.",
   signature: "The network did not accept this signature. Please sign with the account you chose, and check that it has been opened with some XLM on this network.",
+  passkey: "The network did not accept this passkey. Please try again, or use another passkey.",
   network: "The Stellar network did not answer. Please try again in a moment.",
 };
 
@@ -125,6 +129,7 @@ export async function verifySignIn(sessionId: string, signedEntry: string, now =
   if (consumed.count !== 1) fail(401, "signin_nonce_used", MSG.used);
 
   // The network checks the signature: a classic account's key, or a smart account's own __check_auth.
+  const smartAccount = StrKey.isValidContract(signIn.address);
   let sim: rpc.Api.SimulateTransactionResponse;
   try {
     const tx = await buildCall(
@@ -135,11 +140,20 @@ export async function verifySignIn(sessionId: string, signedEntry: string, now =
       [entry],
     );
     sim = await stellarRpc().simulateTransaction(tx, undefined, "enforce");
+    // an account deployed a moment ago may not have reached the RPC node that answers: give it a ledger
+    for (let i = 0; smartAccount && rpc.Api.isSimulationError(sim) && i < 3; i++) {
+      await new Promise((r) => setTimeout(r, RETRY_MS));
+      sim = await stellarRpc().simulateTransaction(tx, undefined, "enforce");
+    }
   } catch (err) {
     console.warn("[stellar-auth] verify simulation failed:", err instanceof Error ? err.message : err);
     fail(503, "network_unavailable", MSG.network);
   }
-  if (rpc.Api.isSimulationError(sim)) fail(401, "signin_bad_signature", MSG.signature);
+  if (rpc.Api.isSimulationError(sim)) fail(401, "signin_bad_signature", smartAccount ? MSG.passkey : MSG.signature);
   if (signIn.expirationLedger > sim.latestLedger + SIGNATURE_LEDGERS + 10) fail(401, "signin_expired", MSG.expired);
+  if (smartAccount) {
+    const { readOnly, readWrite } = sim.transactionData.build().resources.footprint;
+    runAfterResponse(() => keepAccountAlive(signIn.address, [...readOnly, ...readWrite]));
+  }
   return signIn.address;
 }

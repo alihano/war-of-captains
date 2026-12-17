@@ -16,8 +16,9 @@ contracts instead. Delete `.env` to start over.
 ## Checks
 
 ```sh
-npm run lint && npm run typecheck && npm test   # 170 unit + integration tests, embedded PostgreSQL
+npm run lint && npm run typecheck && npm test   # 182 unit + integration tests, embedded PostgreSQL
 npm run test:e2e                                # production build + Playwright
+npm run test:passkey                            # passkeys on the real testnet (virtual authenticator)
 cargo test                                      # Soroban contracts (needs Rust)
 ```
 
@@ -25,7 +26,8 @@ cargo test                                      # Soroban contracts (needs Rust)
 
 - Game rules: `src/game/rules.ts`, `src/components/game/game-state.ts`, config `src/game/config/v1.ts`.
 - Stellar: `src/lib/auth/stellar-auth.ts` (sign-in by simulation), `src/lib/stellar/gold.ts` (deposits, withdrawals,
-  faucet), `src/lib/client/stellar.ts` (Varial in the browser), `contracts/` (Soroban, Rust).
+  faucet), `src/lib/client/stellar.ts` (passkeys and Varial in the browser),
+  `src/lib/stellar/passkey-accounts.ts` and `sponsor.ts` (passkey accounts, fees paid by the game), `contracts/` (Soroban, Rust).
 - Configuration is validated in `src/lib/env.ts`; every variable is documented in `.env.example`.
 
 ## Rules
