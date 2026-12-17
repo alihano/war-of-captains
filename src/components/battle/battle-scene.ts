@@ -305,11 +305,30 @@ export interface BattleApi {
   debugFate?(fate?: "breakup" | "capsize" | "founder"): void;
 }
 
-/** Little synthesised sounds: cannon, hits, splashes, blasts, a sinking hull's groan, a barrel catching. */
+/** The sea's own sounds under the battle: kept low, so the guns and the captain's ears come first. */
+const SEA_VOLUME = 0.03;
+
+/** Little synthesised sounds: cannon, hits, splashes, blasts, a sinking hull's groan, a barrel catching — and, all the
+ * while at sea, the waves, the wind in the rigging and now and then the gulls. */
 class Sfx {
   private ctx: AudioContext | null = null;
   private noise: AudioBuffer | null = null;
-  muted = false;
+  private sea: { master: GainNode; waves: GainNode; waveTone: BiquadFilterNode; wind: GainNode; windTone: BiquadFilterNode } | null = null;
+  private seaAt = 0;
+  private nextGull = 0;
+  private quiet = false;
+  private onVisibility = () => {
+    if (!this.ctx) return;
+    if (document.hidden) void this.ctx.suspend();
+    else void this.ctx.resume();
+  };
+  get muted() {
+    return this.quiet;
+  }
+  set muted(m: boolean) {
+    this.quiet = m;
+    if (this.ctx && this.sea) this.sea.master.gain.setTargetAtTime(m ? 0 : SEA_VOLUME, this.ctx.currentTime, 0.25);
+  }
   unlock() {
     if (this.ctx) return void this.ctx.resume();
     const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -319,6 +338,118 @@ class Sfx {
     this.noise = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
     const d = this.noise.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    this.startSea();
+    document.addEventListener("visibilitychange", this.onVisibility);
+  }
+  /** Soft pink noise, six seconds long, its end faded into its start so the loop has no seam. */
+  private seaNoise(ctx: AudioContext) {
+    const len = ctx.sampleRate * 6;
+    const fade = Math.floor(ctx.sampleRate * 0.25);
+    const raw = new Float32Array(len + fade);
+    let b0 = 0;
+    let b1 = 0;
+    let b2 = 0;
+    for (let i = 0; i < raw.length; i++) {
+      const w = Math.random() * 2 - 1;
+      b0 = 0.99765 * b0 + w * 0.099046;
+      b1 = 0.963 * b1 + w * 0.2965164;
+      b2 = 0.57 * b2 + w * 1.0526913;
+      raw[i] = (b0 + b1 + b2 + w * 0.1848) * 0.2;
+    }
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const out = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) out[i] = i < fade ? raw[i]! * (i / fade) + raw[len + i]! * (1 - i / fade) : raw[i]!;
+    return buf;
+  }
+  /** The waves and the wind start quietly and fade in; `tendSea` moves them with the ship. */
+  private startSea() {
+    const ctx = this.ctx!;
+    const buf = this.seaNoise(ctx);
+    const master = ctx.createGain();
+    master.gain.value = 0;
+    master.gain.setTargetAtTime(this.quiet ? 0 : SEA_VOLUME, ctx.currentTime, 1.5);
+    master.connect(ctx.destination);
+    const layer = (type: BiquadFilterType, freq: number, rate: number) => {
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      src.playbackRate.value = rate;
+      const tone = ctx.createBiquadFilter();
+      tone.type = type;
+      tone.frequency.value = freq;
+      const g = ctx.createGain();
+      g.gain.value = 0;
+      src.connect(tone).connect(g).connect(master);
+      src.start(0, Math.random() * 5);
+      return { tone, g };
+    };
+    const waves = layer("lowpass", 380, 0.8);
+    const wind = layer("bandpass", 900, 1.1);
+    this.sea = { master, waves: waves.g, waveTone: waves.tone, wind: wind.g, windTone: wind.tone };
+    this.nextGull = ctx.currentTime + 3 + Math.random() * 5;
+  }
+  /** Each frame at sea: the swell rises and falls, the wind freshens with the ship's way on, gulls cry now and then. */
+  tendSea(speed: number) {
+    const ctx = this.ctx;
+    const sea = this.sea;
+    if (!ctx || !sea || ctx.state !== "running") return;
+    const now = ctx.currentTime;
+    if (now - this.seaAt < 0.1) return;
+    this.seaAt = now;
+    const way = Math.max(0, Math.min(1, speed));
+    // two slow swells against each other: never quite the same wave twice
+    const swell = 0.5 + 0.3 * Math.sin(now * 0.8) + 0.2 * Math.sin(now * 0.31 + 1.7);
+    sea.waves.gain.setTargetAtTime((0.35 + 0.4 * swell) * (0.75 + 0.35 * way), now, 0.15);
+    sea.waveTone.frequency.setTargetAtTime(260 + 260 * swell + 120 * way, now, 0.2);
+    const gust = Math.max(0, Math.sin(now * 0.23) * Math.sin(now * 0.57 + 0.4));
+    sea.wind.gain.setTargetAtTime(0.25 + 0.45 * way + 0.3 * gust, now, 0.4);
+    sea.windTone.frequency.setTargetAtTime(650 + 500 * way + 400 * gust, now, 0.5);
+    if (now >= this.nextGull) {
+      this.nextGull = now + 7 + Math.random() * 13;
+      if (!this.quiet) this.gulls();
+    }
+  }
+  /** Two to four gull cries from one side: a quick rise and a long fall, a little rough in the throat. */
+  private gulls() {
+    const ctx = this.ctx!;
+    const out = ctx.createGain();
+    out.gain.value = 0.022 + Math.random() * 0.012;
+    const pan = typeof ctx.createStereoPanner === "function" ? ctx.createStereoPanner() : null;
+    if (pan) {
+      pan.pan.value = (Math.random() * 2 - 1) * 0.8;
+      out.connect(pan).connect(ctx.destination);
+    } else out.connect(ctx.destination);
+    const pitch = 0.85 + Math.random() * 0.3;
+    const cries = 2 + Math.floor(Math.random() * 3);
+    let t = ctx.currentTime + 0.05;
+    for (let i = 0; i < cries; i++) {
+      const len = 0.28 + Math.random() * 0.14;
+      const o = ctx.createOscillator();
+      o.type = "sawtooth";
+      o.frequency.setValueAtTime(1250 * pitch, t);
+      o.frequency.linearRampToValueAtTime(2100 * pitch, t + 0.05);
+      o.frequency.exponentialRampToValueAtTime(1150 * pitch, t + len);
+      const rasp = ctx.createOscillator();
+      rasp.frequency.value = 32 + Math.random() * 10;
+      const raspDepth = ctx.createGain();
+      raspDepth.gain.value = 60 * pitch;
+      rasp.connect(raspDepth).connect(o.frequency);
+      const tone = ctx.createBiquadFilter();
+      tone.type = "bandpass";
+      tone.frequency.value = 1700 * pitch;
+      tone.Q.value = 2.5;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(1, t + 0.025);
+      g.gain.setValueAtTime(1, t + len * 0.55);
+      g.gain.exponentialRampToValueAtTime(0.001, t + len);
+      o.connect(tone).connect(g).connect(out);
+      o.start(t);
+      rasp.start(t);
+      o.stop(t + len + 0.02);
+      rasp.stop(t + len + 0.02);
+      t += len + 0.08 + Math.random() * 0.25;
+    }
   }
   private burst(vol: number, filter: BiquadFilterType, freq: number, decay: number, delay = 0, rate = 1) {
     if (!this.ctx || !this.noise || this.muted || vol < 0.01) return;
@@ -383,6 +514,7 @@ class Sfx {
     this.burst(vol * 0.12, "highpass", 5000, 0.35, 0.02);
   }
   dispose() {
+    document.removeEventListener("visibilitychange", this.onVisibility);
     void this.ctx?.close();
   }
 }
@@ -4858,6 +4990,7 @@ float lfbm(vec2 p) { float v = 0.0; float a = 0.5; for (int i = 0; i < 4; i++) {
     }
     tendWreckage(total);
     tendFlames(total);
+    sfx.tendSea(player.state.speed / player.stats.maxSpeed);
     placeCamera(frameDt);
     // development aid: a camera held anywhere (for screenshots of the harbours)
     const dc = (globalThis as unknown as { __battleCam?: { position: [number, number, number]; target: [number, number, number]; fov?: number } }).__battleCam;
