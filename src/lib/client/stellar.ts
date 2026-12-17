@@ -31,6 +31,8 @@ export async function connectFreighter(net: StellarNet): Promise<StellarAccount>
   if (network.networkPassphrase !== net.networkPassphrase) {
     throw new StellarError(`Switch Varial to ${net.network === "testnet" ? "Testnet" : "Mainnet"} and try again.`);
   }
+  // an account the network has never seen can't authorize the sign-in: on testnet Friendbot opens it first
+  await ensureFunded(net, access.address);
   localStorage.setItem(LAST_KIND, "freighter");
   return freighterAccount(net, access.address);
 }
@@ -73,7 +75,7 @@ function freighterAccount(net: StellarNet, address: string): StellarAccount {
   };
 }
 
-/** On testnet a new classic account needs XLM for fees: Friendbot gives it some. */
+/** On testnet a new classic account needs XLM to exist and pay fees: Friendbot gives it some. */
 async function ensureFunded(net: StellarNet, address: string) {
   if (!net.friendbot) return;
   try {

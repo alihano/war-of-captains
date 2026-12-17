@@ -106,7 +106,7 @@ An existing `.env` is used as it is. To start over, delete it.
 **Playing it:**
 
 1. Open <http://localhost:3000> and choose **Play Game** (or go to `/play`). Sign in with Varial (formerly Freighter) switched
-   to Testnet. A new account gets testnet XLM for fees from Friendbot when it first sends Gold.
+   to Testnet. A brand-new account is opened with testnet XLM from Friendbot when it first signs in.
 2. In the **Vault** (tap the Gold figure in the top bar, or Vault on the left), take today's test Gold. It is minted into
    your own Stellar account.
 3. Deposit Gold into the game. It moves from your account to the treasury on chain and lands in your Vault.

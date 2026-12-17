@@ -35,7 +35,7 @@ const MSG = {
   nonce: "This sign-in request is not valid for your session. Please sign again.",
   used: "This signature was already used. Please sign again.",
   mismatch: "This sign-in request was made for a different site or account. Make sure you are on the official War of Captains site.",
-  signature: "The network did not accept this signature. Please sign with the account you chose.",
+  signature: "The network did not accept this signature. Please sign with the account you chose, and check that it has been opened with some XLM on this network.",
   network: "The Stellar network did not answer. Please try again in a moment.",
 };
 
