@@ -2,7 +2,7 @@
 // relayer) or Varial. It signs the sign-in request and sends Gold; everything else happens on the server.
 import * as freighter from "@stellar/freighter-api";
 import { Address, authorizeEntry, contract, nativeToScVal, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
-import { IndexedDBStorage, SmartAccountKit } from "smart-account-kit";
+import { IndexedDBStorage, SmartAccountKit, type IndexedWalletCandidate } from "smart-account-kit";
 import type { PublicConfig } from "@/lib/public-config";
 
 export type StellarNet = PublicConfig["stellar"];
@@ -36,7 +36,40 @@ function passkeyKit(net: StellarNet): SmartAccountKit {
     rpName: "War of Captains",
     storage: new IndexedDBStorage(),
   });
+  tolerateIncompleteIndex(kit);
   return kit;
+}
+
+/**
+ * The testnet smart-account indexer sometimes flags a lookup as incomplete (its own "reducer_errors") although it
+ * returns the account's whole birth record, and the kit then refuses to sign in. One account for the passkey, born
+ * at a ledger the indexer has seen, is taken as found: the kit still checks that birth on chain itself (the creation
+ * transaction, our deployer, the salt from the passkey's id, the passkey as the account's signer) before it connects.
+ */
+function tolerateIncompleteIndex(k: SmartAccountKit) {
+  const indexer = k.indexer;
+  if (!indexer) return;
+  const lookup = indexer.lookupWalletCandidates.bind(indexer);
+  indexer.lookupWalletCandidates = async (credentialId) => {
+    const found = await lookup(credentialId);
+    if (found.complete) return found;
+    const [only, ...more] = found.candidates;
+    if (!only || more.length || !whole(only) || only.collision || only.creationLedger > found.indexedThroughLedger) return found;
+    return { schema: 2, complete: true, indexedThroughLedger: found.indexedThroughLedger, candidates: [only] };
+  };
+}
+
+/** A candidate with its whole birth record (the kit drops any the indexer itself marks incomplete). */
+function whole(c: Partial<IndexedWalletCandidate>): c is IndexedWalletCandidate {
+  return (
+    typeof c.contractId === "string" &&
+    typeof c.birthWasmHash === "string" &&
+    typeof c.creationTransactionHash === "string" &&
+    typeof c.creationLedger === "number" &&
+    typeof c.currentWasmHash === "string" &&
+    typeof c.derivedAddress === "boolean" &&
+    typeof c.collision === "boolean"
+  );
 }
 
 function passkeyAccount(net: StellarNet, k: SmartAccountKit): StellarAccount {
