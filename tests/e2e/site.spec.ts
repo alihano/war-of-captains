@@ -22,6 +22,14 @@ test.describe("site, security headers and accessibility", () => {
     await expect(page.locator("#home [data-live]")).toHaveCount(0);
     // the island is a backdrop: it never takes the wheel or touch scrolling from the page
     await expect(page.locator("#home [data-stage]")).toHaveCSS("pointer-events", "none");
+    // the demo video: one button away, downloaded only when played, and served in parts so it can be skipped through
+    await expect(page.getByRole("link", { name: "Watch the demo" })).toHaveAttribute("href", "#demo");
+    const film = page.locator("#demo video");
+    await expect(film).toHaveAttribute("preload", "none");
+    expect((await page.request.get((await film.getAttribute("poster"))!)).headers()["content-type"]).toBe("image/jpeg");
+    const part = await page.request.get((await film.locator("source").getAttribute("src"))!, { headers: { range: "bytes=0-99" } });
+    expect(part.status()).toBe(206);
+    expect(part.headers()["content-type"]).toBe("video/mp4");
     // No email anywhere.
     await expect(page.locator('input[type="email"]')).toHaveCount(0);
     expect((await page.content()).toLowerCase()).not.toMatch(/e-?mail address|your email/);

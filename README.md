@@ -13,6 +13,13 @@ seed phrase, no fees) or with Varial (formerly Freighter), and the game's curren
 Testnet, take today's test Gold in the Vault and play. It runs this repository on Vercel with a Neon PostgreSQL
 database and the project's own testnet contracts below.
 
+[![Watch the demo video (1:47)](public/brand/demo-poster.jpg)](https://war-of-captains.vercel.app/#demo)
+
+**[Watch the demo video](https://war-of-captains.vercel.app/#demo)** (1:47): signing up with a passkey, a deposit and a
+withdrawal on Stellar Testnet, the island, the fleet and the Sea Battle. The same file is in the repository,
+[`public/brand/demo.mp4`](public/brand/demo.mp4). It was filmed on a local copy of the game with its own testnet contracts;
+the grown island in it was filled in for the film, and the waits marked "Sped up" are shortened.
+
 ## Quick start (run it yourself)
 
 ```sh

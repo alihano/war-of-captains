@@ -72,6 +72,9 @@ export function Hero() {
             <Link href="/play" className="btn btn-gold w-full px-8 text-base sm:w-auto">
               Play Game
             </Link>
+            <a href="#demo" className="btn btn-ghost w-full bg-abyss/60 px-8 text-base sm:w-auto">
+              Watch the demo
+            </a>
           </div>
 
           <ul className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-mist" aria-label="About the game">
@@ -82,6 +85,24 @@ export function Hero() {
               </li>
             ))}
           </ul>
+
+          {/* nothing of the film is downloaded until it is played; its words are on screen (there is no speech) */}
+          <figure id="demo" className="mt-14 scroll-mt-24">
+            <video
+              controls
+              playsInline
+              preload="none"
+              poster="/brand/demo-poster.jpg"
+              width={1920}
+              height={1080}
+              aria-label="War of Captains demo video"
+              className="aspect-video h-auto w-full rounded-2xl border border-gold/40 bg-abyss shadow-[0_30px_80px_-20px_rgb(0_0_0/0.7)]"
+            >
+              <source src="/brand/demo.mp4" type="video/mp4" />
+              <a href="/brand/demo.mp4">Download the demo video</a>
+            </video>
+            <figcaption className="mt-3 text-sm text-mist">From a passkey to a sea battle in under two minutes.</figcaption>
+          </figure>
         </div>
 
         <Waves className="absolute inset-x-0 bottom-0 z-0" />
